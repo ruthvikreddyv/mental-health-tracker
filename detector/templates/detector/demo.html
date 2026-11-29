@@ -60,11 +60,12 @@
         <button type="button" data-mood="5" aria-pressed="false"><span class="mood-face mood-great" aria-hidden="true"><i></i></span><span>Really good</span></button>
       </div><p id="mood-feedback" class="mood-feedback" role="status">Pick how you feel to add it to your next journal entry.</p></div>
 
+      <div class="mhd-tip"><strong>From your mood check-ins</strong><p id="mhd-personal-tip">Try a personalized check-in to reflect on what influences your mood.</p><button type="button" class="btn btn-light" data-go="checkin">Explore my mood →</button></div>
       <div class="section-row"><div><h2>Your little milestones</h2><p>Nothing to race toward. Just moments you've made space for.</p></div></div>
       <div class="metric-grid">
         <article class="metric"><div class="metric-head"><span>Journal moments</span><span class="metric-icon metric-green" aria-hidden="true">✎</span></div><strong id="total-journals">0</strong><small>Thoughts you've put into words</small></article>
         <article class="metric"><div class="metric-head"><span>Check-ins</span><span class="metric-icon metric-peach" aria-hidden="true">◉</span></div><strong id="total-checkins">0</strong><small>Times you paused for yourself</small></article>
-        <article class="metric"><div class="metric-head"><span>Latest check-in</span><span class="metric-icon metric-lavender" aria-hidden="true">↗</span></div><strong id="last-checkin">—</strong><small>Out of 30 · not a diagnosis</small></article>
+        <article class="metric"><div class="metric-head"><span>Latest check-in</span><span class="metric-icon metric-lavender" aria-hidden="true">↗</span></div><strong id="last-checkin">—</strong><small>Your latest mood rating · out of 5</small></article>
       </div>
 
       <div class="grid-two overview-bottom">
@@ -95,19 +96,34 @@
     </section>
 
     <section id="checkin-view" class="demo-view hidden" aria-label="Self reflection questionnaire">
-      <div class="checkin-wrap"><div class="checkin-intro"><span class="eyebrow">A mindful moment</span><h2>How have things been lately?</h2><p>Think of your last two weeks. No right or wrong answers, just what feels true.</p></div>
-        <div class="notice checkin-notice"><span aria-hidden="true">ⓘ</span> This original questionnaire is not a clinically validated screening tool. It cannot diagnose any mental-health condition.</div>
+      <div class="checkin-wrap"><div class="checkin-intro"><span class="eyebrow">A moment for you</span><h2>Get to know how your day feels.</h2><p>Choose a quick check-in or explore deeper. You can skip any question except your overall mood.</p></div>
+        
+        <div class="mhd-mood-survey panel" id="mhd-mood-survey">
+          <div class="mhd-mood-heading"><div><span class="eyebrow">PERSONALIZED MOOD CHECK-IN</span><h3>More than a mood rating</h3><p>Explore your emotions, stress, energy, and what may be shaping your day.</p></div>
+            <div class="mhd-depth" role="group" aria-label="Choose length"><button type="button" data-mhd-depth="quick" aria-pressed="true">Quick · 9 prompts</button><button type="button" data-mhd-depth="deep" aria-pressed="false">Explore more · 16 prompts</button></div>
+          </div>
+          <div class="mhd-progress-head"><span id="mhd-step-label">Question 1 of 9</span><span id="mhd-completion">Optional answers can be skipped</span></div><div class="mhd-progress-track"><div id="mhd-progress-fill"></div></div>
+          <section class="mhd-step-card" aria-live="polite"><span id="mhd-step-kicker" class="eyebrow">YOUR MOOD</span><h3 id="mhd-step-title">How are you feeling right now?</h3><p id="mhd-step-description">There is no right answer.</p>
+            <div id="mhd-step-options" class="mhd-option-grid" role="group" aria-label="Your answer"></div>
+            <label class="visually-hidden" for="mhd-step-text">Optional reflection</label><textarea id="mhd-step-text" class="journal-input hidden" rows="4" maxlength="500"></textarea>
+            <div id="mhd-safety-resources" class="notice urgent hidden" role="status"><strong>Support is available right now.</strong> If you may be in immediate danger, contact emergency services or go to the nearest emergency department. Consider reaching someone you trust who can stay with you.</div>
+          </section>
+          <div class="mhd-survey-actions"><button type="button" id="mhd-prev" class="btn btn-light hidden">← Back</button><button type="button" id="mhd-skip" class="btn btn-light">Skip for now</button><button type="button" id="mhd-next" class="btn btn-primary">Continue →</button><button type="button" id="mhd-save" class="btn btn-primary hidden">Save my check-in →</button></div>
+          <p id="mhd-save-error" class="mhd-error hidden" role="alert"></p><div id="mhd-result" class="mhd-result hidden" role="status"></div>
+        </div>
+        <details class="mhd-legacy"><summary>Optional: original ten-question reflection <span>Open questionnaire</span></summary>
+          <div class="notice checkin-notice">This original ten-question reflection covers experiences over two weeks. It is not a validated diagnostic test. Its totals are separate from daily mood ratings.</div>
         <div class="panel survey-card"><div class="survey-progress-label"><span id="survey-progress-label">0 of 10 answered</span><span class="small muted">About 2 minutes</span></div><div class="survey-progress"><span id="survey-progress" style="width:0%"></span></div>
         <form id="checkin-form"><div id="survey-questions"></div><div class="panel-actions survey-actions"><button type="button" id="question-back" class="btn btn-light hidden">← Previous</button><span class="small muted" id="question-helper">Take your time.</span><button type="button" class="btn btn-primary hidden" id="question-next">Next question →</button><button type="submit" id="question-submit" class="btn btn-primary">Save my check-in <span aria-hidden="true">↗</span></button></div></form></div>
-        <div id="survey-result" class="panel content-panel result-panel hidden" role="status"></div>
+        <div id="survey-result" class="panel content-panel result-panel hidden" role="status"></div></details>
       </div>
     </section>
 
     <section id="insights-view" class="demo-view hidden" aria-label="Personal insights">
       <div class="insights-intro"><span class="eyebrow">Look how far you've come</span><h2>A view of your days.</h2><p>Not every day needs to be a good day. Patterns simply help you notice.</p></div>
       <div class="metric-grid"><article class="metric"><div class="metric-head"><span>Journal entries</span><span class="metric-icon metric-green">✎</span></div><strong id="insight-journals">0</strong><small>Reflections written</small></article><article class="metric"><div class="metric-head"><span>Check-ins</span><span class="metric-icon metric-peach">◉</span></div><strong id="insight-checkins">0</strong><small>Moments of self-awareness</small></article><article class="metric"><div class="metric-head"><span>Last reflection</span><span class="metric-icon metric-lavender">↗</span></div><strong id="insight-latest">—</strong><small>Keep going at your own pace</small></article></div>
-      <div class="grid-two"><article class="panel content-panel chart-panel"><h3>Journal activity</h3><p class="muted">The days you stopped to write.</p><div id="activity-chart" class="activity-chart" role="img" aria-label="Recent journal activity chart"></div></article><article class="panel content-panel chart-panel"><h3>Check-in history</h3><p class="muted">Your reflection totals over time, not clinical scores.</p><div id="score-chart" class="activity-chart" role="img" aria-label="Recent self-reflection totals chart"></div></article></div>
-      <div class="notice checkin-notice">These visuals summarize your entries, not your overall health or well-being. A qualified professional can help with ongoing concerns.</div>
+      <div class="grid-two"><article class="panel content-panel chart-panel"><h3>Journal activity</h3><p class="muted">The days you stopped to write.</p><div id="activity-chart" class="activity-chart" role="img" aria-label="Recent journal activity chart"></div></article><article class="panel content-panel chart-panel"><h3>Check-in history</h3><p class="muted">Legacy ten-question totals only; these are not clinical scores.</p><div id="score-chart" class="activity-chart" role="img" aria-label="Recent self-reflection totals chart"></div></article></div>
+      <article class="panel content-panel mhd-mood-insights"><h3>Your mood over time</h3><p class="muted">Daily mood ratings on a five-point scale. Not a clinical assessment.</p><div id="mhd-mood-chart" class="mhd-mood-chart" role="img" aria-label="Your daily mood chart"></div><div id="mhd-mood-recent" class="mhd-mood-recent"></div></article><div class="notice checkin-notice">These visuals summarize your entries, not your overall health or well-being. A qualified professional can help with ongoing concerns.</div>
     </section>
 
     <section id="support-view" class="demo-view hidden" aria-label="Support and well-being ideas"><div class="support-hero"><span class="eyebrow">Care looks different for everyone</span><h2>You deserve to feel supported.</h2><p>Sometimes it's a deep breath. Sometimes it's a conversation. Both matter.</p></div>
@@ -116,7 +132,7 @@
     </section>
 
     <section id="settings-view" class="demo-view hidden" aria-label="Privacy and data controls"><div class="privacy-intro"><span class="eyebrow">You're in control</span><h2>Your story belongs to you.</h2><p>Understand where your entries live and what you can do with them.</p></div>
-      <div class="panel content-panel privacy-panel"><div class="settings-row"><div><h3>Save a copy of your entries</h3><p>Download a JSON file with your journal entries and check-ins.</p></div><button type="button" id="export-data" class="btn btn-light">Export my data ↗</button></div><div class="settings-row" id="import-cloud-row"><div><h3>Bring your demo entries along</h3><p>Move browser entries to your connected account if you choose to.</p></div><button type="button" id="import-demo" class="btn btn-light">Import to account</button></div><div class="settings-row"><div><h3>Start with a clean page</h3><p>Permanently delete your saved journal and check-in data. This cannot be undone.</p></div><button type="button" id="clear-data" class="btn btn-danger">Delete my data</button></div>
+      <div class="panel content-panel privacy-panel"><div class="settings-row"><div><h3>Save a copy of your entries</h3><p>Download a JSON file with your journal, mood check-ins and reflections.</p></div><button type="button" id="export-data" class="btn btn-light">Export my data ↗</button></div><div class="settings-row" id="import-cloud-row"><div><h3>Bring your demo entries along</h3><p>Move browser entries to your connected account if you choose to.</p></div><button type="button" id="import-demo" class="btn btn-light">Import to account</button></div><div class="settings-row"><div><h3>Start with a clean page</h3><p>Permanently delete your saved journal, mood and reflection data. This cannot be undone.</p></div><button type="button" id="clear-data" class="btn btn-danger">Delete my data</button></div>
         <div class="notice"><strong>About your storage: </strong><span id="settings-storage-note">This browser's demo data is stored locally and is not encrypted. Avoid shared devices.</span></div>
       </div>
     </section>
@@ -166,4 +182,5 @@
 {% endblock %}
 {% block scripts %}
 <script src="{% static 'detector/demo.js' %}" defer></script>
+<script src="{% static 'detector/mood-checkin.js' %}" defer></script>
 {% endblock %}

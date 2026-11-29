@@ -69,3 +69,8 @@ This project is **not a medical device, medical diagnosis, or emergency service*
 ### GitHub About website link
 
 The website URL is shown above in this README. To also display it in the right-hand **About → Website** metadata field on GitHub, repository administrators must set that field in GitHub's repository About settings (gear icon), unless they have a GitHub API integration with repository metadata-write permission. Use `https://mental-health-tracker-rosy.vercel.app/`.
+
+
+## Personalized mood check-ins
+
+Choose a low-pressure **9-prompt quick check-in** or a **16-prompt deeper check-in**. Prompts adapt to the mood selected and ask about sleep, energy, pressure, social connection, influences and support needs. Only the overall mood rating is required; other questions may be skipped. A safety check is optional and its answer is never saved. New mood records are stored separately from the original 10-question totals in `mindspace_mood_checkins`, protected by per-user Supabase RLS. The mood insights are non-diagnostic. The original questionnaire remains available in an optional section.

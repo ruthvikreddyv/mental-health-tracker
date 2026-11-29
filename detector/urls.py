@@ -6,6 +6,8 @@ urlpatterns=[
     path('api/journals/', cloud_api.journals, name='api_journals'),
     path('api/journals/<uuid:entry_id>/', cloud_api.delete_journal, name='api_journal_delete'),
     path('api/checkins/', cloud_api.checkins, name='api_checkins'),
+    path('api/mood-checkins/', cloud_api.mood_checkins, name='api_mood_checkins'),
+    path('api/mood-checkins/<uuid:entry_id>/', cloud_api.delete_mood_checkin, name='api_mood_delete'),
     path('api/checkins/<uuid:entry_id>/', cloud_api.delete_checkin, name='api_checkin_delete'),
     path('api/my-data/', cloud_api.delete_all, name='api_delete_data'),
     path('',views.home,name='home'),path('demo/',views.demo,name='demo'),

@@ -154,6 +154,63 @@ def checkins(request):
         'user_id': user[0], 'answers': answers, 'total': sum(answers)})
 
 
+
+# Daily mood observations are separate from the original ten-question totals.
+# Safety-question responses are never accepted for persistent storage.
+MOOD_FIELDS = {'version','mode','feelings','energy','sleep','stress','connection',
+               'focus','motivation','body','factors','perspective','need',
+               'something_good','tomorrow','note'}
+
+def validate_mood_payload(data):
+    mood=data.get('mood')
+    answers=data.get('answers')
+    if type(mood) is not int or not 1 <= mood <= 5:
+        raise ValueError('Choose an overall mood between 1 and 5.')
+    if not isinstance(answers,dict) or answers.get('version') != 2 or answers.get('mode') not in ('quick','deep'):
+        raise ValueError('Invalid personalized check-in.')
+    if set(answers)-MOOD_FIELDS:
+        raise ValueError('Unrecognized reflection field.')
+    cleaned={'version':2,'mode':answers['mode']}
+    for key,value in answers.items():
+        if key in ('version','mode') or value is None or value == '':continue
+        if key in ('energy','stress','connection','focus','motivation'):
+            if type(value) is not int or not 1 <= value <= 5:
+                raise ValueError('All ratings must be between 1 and 5.')
+        elif key in ('feelings','body','factors','need'):
+            if not isinstance(value,list) or len(value)>4 or len(value)!=len(set(map(str,value))) or any(
+                    not isinstance(v,str) or not 1<=len(v)<=42 for v in value):
+                raise ValueError('Choose up to four distinct options.')
+        elif key in ('sleep','perspective','tomorrow'):
+            if not isinstance(value,str) or len(value)>70:
+                raise ValueError('Invalid reflection option.')
+        elif key in ('note','something_good'):
+            if not isinstance(value,str) or len(value)>500:
+                raise ValueError('Keep written responses to 500 characters.')
+        else:raise ValueError('Invalid reflection field.')
+        cleaned[key]=value
+    return mood,cleaned
+
+@csrf_exempt
+@require_http_methods(['GET','POST'])
+def mood_checkins(request):
+    user,err=identity(request)
+    if err:return err
+    if request.method=='GET':
+        return proxy(user,'GET','mindspace_mood_checkins',{
+            'select':'id,mood,answers,created_at',
+            'order':'created_at.desc','limit':'100'})
+    try:mood,answers=validate_mood_payload(body_json(request))
+    except ValueError as exc:return error(str(exc))
+    return proxy(user,'POST','mindspace_mood_checkins',payload={
+        'user_id':user[0],'mood':mood,'answers':answers})
+
+@csrf_exempt
+@require_http_methods(['DELETE'])
+def delete_mood_checkin(request,entry_id):
+    user,err=identity(request)
+    if err:return err
+    return proxy(user,'DELETE','mindspace_mood_checkins',{'id':'eq.'+str(entry_id)})
+
 @csrf_exempt
 @require_http_methods(['DELETE'])
 def delete_checkin(request, entry_id):
@@ -169,8 +226,8 @@ def delete_all(request):
     user, err = identity(request)
     if err:
         return err
-    for table in ('mindspace_journals', 'mindspace_checkins'):
+    for table in ('mindspace_journals', 'mindspace_checkins', 'mindspace_mood_checkins'):
         result = proxy(user, 'DELETE', table, {'user_id': 'eq.' + user[0]})
         if result.status_code != 200:
             return result
-    return JsonResponse({'deleted': True, 'scope': 'journals_and_checkins_only'})
+    return JsonResponse({'deleted': True, 'scope': 'journals_checkins_and_moods_only'})

@@ -42,3 +42,25 @@ class CloudApiTest(SimpleTestCase):
         response=cloud_api.journals(request)
         self.assertEqual(response.status_code,400)
         fake_proxy.assert_not_called()
+
+    @patch('detector.cloud_api.identity',return_value=(('00000000-0000-0000-0000-000000000001',{}),None))
+    @patch('detector.cloud_api.proxy')
+    def test_mood_rejects_out_of_range_rating(self,fake_proxy,_):
+        req=self.factory.post('/api/mood-checkins/',data='{"mood":6,"answers":{"version":2,"mode":"quick"}}',content_type='application/json')
+        self.assertEqual(cloud_api.mood_checkins(req).status_code,400)
+        fake_proxy.assert_not_called()
+
+    @patch('detector.cloud_api.identity',return_value=(('00000000-0000-0000-0000-000000000001',{}),None))
+    @patch('detector.cloud_api.proxy')
+    def test_mood_does_not_accept_safety_response_for_storage(self,fake_proxy,_):
+        req=self.factory.post('/api/mood-checkins/',data='{"mood":2,"answers":{"version":2,"mode":"deep","safety":"No"}}',content_type='application/json')
+        self.assertEqual(cloud_api.mood_checkins(req).status_code,400)
+        fake_proxy.assert_not_called()
+
+    @patch('detector.cloud_api.identity',return_value=(('00000000-0000-0000-0000-000000000001',{}),None))
+    @patch('detector.cloud_api.proxy')
+    def test_mood_saves_only_to_authenticated_user(self,fake_proxy,_):
+        fake_proxy.return_value=Mock(status_code=201)
+        req=self.factory.post('/api/mood-checkins/',data='{"mood":3,"answers":{"version":2,"mode":"quick","energy":4}}',content_type='application/json')
+        cloud_api.mood_checkins(req)
+        self.assertEqual(fake_proxy.call_args.kwargs['payload']['user_id'],'00000000-0000-0000-0000-000000000001')

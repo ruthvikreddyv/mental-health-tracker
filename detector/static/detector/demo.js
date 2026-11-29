@@ -3,7 +3,7 @@
   'use strict';
   const KEY='mindful_space_private_demo_v2';
   const THEME='mindful_space_theme';
-  const blank=()=>({journals:[],checkins:[]});
+  const blank=()=>({journals:[],checkins:[],moods:[]});
   const $=id=>document.getElementById(id);
   const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const isoDate=d=>new Date(d||Date.now());
@@ -11,14 +11,14 @@
   const shortDate=d=>isoDate(d).toLocaleDateString(undefined,{day:'numeric',month:'short'});
   const setText=(id,value)=>{const el=$(id);if(el)el.textContent=String(value)};
   let local=blank(), state=blank(), cloud=null, user=null, cloudReady=false, mood=null, authMode='login', busy=false;
-  try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&Array.isArray(saved.journals)&&Array.isArray(saved.checkins))local=saved;}catch(_){local=blank()}
+  try{const saved=JSON.parse(localStorage.getItem(KEY)||'null');if(saved&&Array.isArray(saved.journals)&&Array.isArray(saved.checkins))local={...blank(),...saved,moods:Array.isArray(saved.moods)?saved.moods:[]};}catch(_){local=blank()}
   state=local;
   try{document.documentElement.dataset.theme=localStorage.getItem(THEME)==='dark'?'dark':'light'}catch(_){}
   const toast=(msg)=>{const el=$('app-toast');el.textContent=String(msg);el.classList.remove('hidden');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.add('hidden'),5800)};
   const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(local));return true}catch(_){toast('Browser storage is unavailable. Your changes may not persist.');return false}};
   const authenticated=()=>!!user;
   const toEntry=x=>({...x,at:x.at||x.created_at});
-  const normalize=x=>({journals:(x.journals||[]).map(toEntry).sort((a,b)=>isoDate(b.at)-isoDate(a.at)),checkins:(x.checkins||[]).map(toEntry).sort((a,b)=>isoDate(b.at)-isoDate(a.at))});
+  const normalize=x=>({journals:(x.journals||[]).map(toEntry).sort((a,b)=>isoDate(b.at)-isoDate(a.at)),checkins:(x.checkins||[]).map(toEntry).sort((a,b)=>isoDate(b.at)-isoDate(a.at)),moods:(x.moods||[]).map(toEntry).sort((a,b)=>isoDate(b.at)-isoDate(a.at))});
   const getToken=async()=>{if(!cloud)throw Error('Accounts are not connected.');const {data,error}=await cloud.auth.getSession();if(error||!data.session)throw Error('Sign in to continue.');return data.session.access_token};
   const api=async(path,method='GET',value=null)=>{
     const token=await getToken();const headers={'Authorization':'Bearer '+token};if(value!==null)headers['Content-Type']='application/json';
@@ -27,8 +27,8 @@
     if(!response.ok)throw Error(data.error||'Cloud operation failed.');return data;
   };
   const loadRemote=async()=>{if(!authenticated())return false;try{
-      const [j,c]=await Promise.all([api('journals/'),api('checkins/')]);
-      state=normalize({journals:j.items,checkins:c.items});render();
+      const [j,c,m]=await Promise.all([api('journals/'),api('checkins/'),api('mood-checkins/')]);
+      state=normalize({journals:j.items,checkins:c.items,moods:m.items});render();
       return true;
     }catch(e){toast('Signed in, but syncing your saved data failed: '+e.message);return false;}
   };
@@ -299,14 +299,14 @@
   function chart(id,items,max,kind){const holder=$(id);holder.replaceChildren();if(!items.length){holder.innerHTML='<div class="empty"><p>Your activity will appear here as you add entries.</p></div>';return}
     [...items].slice(0,10).reverse().forEach(item=>{const col=document.createElement('div');col.className='activity-column';const bar=document.createElement('div');bar.className='activity-bar';const value=kind==='checkins'?item.total:1;bar.style.height=`${Math.max(6,Math.min(100,value/max*100))}%`;bar.title=kind==='checkins'?`Check-in total ${value} of 30`:'Journal entry';const label=document.createElement('span');label.textContent=shortDate(item.at);col.append(bar,label);holder.append(col)})
   }
-  function render(){const entries=normalize(state).journals,checkins=normalize(state).checkins;
-    setText('total-journals',entries.length);setText('total-checkins',checkins.length);setText('last-checkin',checkins.length?checkins[0].total:'—');
-    setText('insight-journals',entries.length);setText('insight-checkins',checkins.length);setText('insight-latest',entries.length?shortDate(entries[0].at):'—');
+  function render(){const entries=normalize(state).journals,checkins=normalize(state).checkins,moods=normalize(state).moods;
+    setText('total-journals',entries.length);setText('total-checkins',checkins.length+moods.length);setText('last-checkin',moods.length?moods[0].mood+'/5':'—');
+    setText('insight-journals',entries.length);setText('insight-checkins',checkins.length+moods.length);setText('insight-latest',entries.length?shortDate(entries[0].at):'—');
     $('recent-reflections').innerHTML=entries.length?entries.slice(0,2).map(entryMarkup).join(''):'<div class="empty"><p>Your first reflection will appear here.</p></div>';
     const query=$('journal-search').value.trim().toLowerCase(),sorted=[...entries].filter(e=>e.text.toLowerCase().includes(query));
     if($('journal-sort').value==='oldest')sorted.reverse();
     $('all-reflections').innerHTML=sorted.length?sorted.map(entryMarkup).join(''):'<div class="empty"><p>No matching reflections yet.</p></div>';
-    chart('activity-chart',entries,1,'journals');chart('score-chart',checkins,30,'checkins');
+    chart('activity-chart',entries,1,'journals');chart('score-chart',checkins,30,'checkins');document.dispatchEvent(new Event('mhd:moods-updated'));
     document.querySelectorAll('[data-delete]').forEach(btn=>btn.addEventListener('click',async()=>{
       if(!confirm('Permanently delete this reflection?'))return;
       const id=btn.dataset.delete;
@@ -317,27 +317,52 @@
   }
   $('journal-search').addEventListener('input',render);$('journal-sort').addEventListener('change',render);
   $('export-data').addEventListener('click',()=>{
-    const out={version:3,mode:authenticated()?'cloud':'browser-demo',exported_at:new Date().toISOString(),journals:state.journals,checkins:state.checkins};
+    const out={version:3,mode:authenticated()?'cloud':'browser-demo',exported_at:new Date().toISOString(),journals:state.journals,checkins:state.checkins,moods:state.moods||[]};
     const blob=new Blob([JSON.stringify(out,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),link=document.createElement('a');
     link.href=url;link.download='mental-health-detector-data.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Your data was exported.');
   });
   $('clear-data').addEventListener('click',async()=>{
-    if(!confirm(authenticated()?'Delete all your cloud journal entries and check-ins? This cannot be undone. Your account will remain.':'Delete all your browser-demo entries? This cannot be undone.'))return;
+    if(!confirm(authenticated()?'Delete all your cloud journal entries, mood check-ins and reflections? This cannot be undone. Your account will remain.':'Delete all your browser-demo entries? This cannot be undone.'))return;
     try{if(authenticated()){await api('my-data/','DELETE');await loadRemote()}
       else{localStorage.removeItem(KEY);local=blank();state=local;render()}toast('All entries were deleted.');go('overview')}
     catch(e){toast(e.message)}
   });
   $('import-demo').addEventListener('click',async()=>{
     if(!authenticated()){toast('Sign in first.');return}
-    const count=local.journals.length+local.checkins.length;
+    const count=local.journals.length+local.checkins.length+(local.moods||[]).length;
     if(!count){toast('No demo entries to import.');return}
     if(!confirm(`Upload ${count} browser-demo entries to your cloud account? This is optional and cannot be undone automatically.`))return;
     if(busy)return;busy=true;let imported=0;
     try{for(const x of local.journals){await api('journals/','POST',{text:x.text,mood:x.mood||null});imported++}
       for(const x of local.checkins){await api('checkins/','POST',{answers:x.answers||x.values});imported++}
+      for(const x of local.moods||[]){await api('mood-checkins/','POST',{mood:x.mood,answers:x.answers});imported++}
       await loadRemote();toast(`${imported} entries imported. Your browser-demo data was left unchanged.`);
     }catch(e){toast(`${imported} imported; remaining entries were not uploaded. ${e.message}`)}finally{busy=false}
   });
+  // The mood wizard reuses authenticated API calls without exposing credentials.
+  window.MHDMoodBridge={
+    getRecords:()=>normalize(state).moods,
+    isAccount:()=>authenticated(),
+    showView:go,
+    notify:toast,
+    save:async(mood,answers)=>{
+      if(authenticated()){await api('mood-checkins/','POST',{mood,answers});if(!await loadRemote())throw Error('Saved, but reloading cloud records failed.');}
+      else{
+        const item={id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),mood,answers,at:new Date().toISOString()};
+        local.moods.unshift(item);
+        if(!saveLocal()){local.moods.shift();throw Error('Browser storage is not available.');}
+        state=local;render();
+      }
+    },
+    remove:async(id)=>{
+      if(authenticated()){await api('mood-checkins/'+encodeURIComponent(id)+'/','DELETE');await loadRemote();}
+      else{
+        local.moods=local.moods.filter(item=>String(item.id)!==String(id));
+        if(!saveLocal())throw Error('Could not delete the browser entry.');
+        state=local;render();
+      }
+    }
+  };
   async function loadSupabaseLibrary(){
     if(window.supabase?.createClient)return true;
     const urls=[
