@@ -1,21 +1,30 @@
-from django.test import SimpleTestCase,override_settings
+from django.test import SimpleTestCase
 from django.urls import reverse
-from .forms import CheckinForm
-from .views import QUESTIONS
 
-class DemoTest(SimpleTestCase):
-    @override_settings(PERSISTENT_STORAGE_ENABLED=False)
-    def test_public_pages(self):
-        for page in ('home','demo','health'):
-            self.assertEqual(self.client.get(reverse(page)).status_code,200)
-    @override_settings(PERSISTENT_STORAGE_ENABLED=False)
-    def test_login_links_to_supabase_auth(self):
-        self.assertRedirects(self.client.get(reverse('login')),reverse('demo') + '?auth=login',fetch_redirect_response=False)
-        self.assertRedirects(self.client.get(reverse('signup')),reverse('demo') + '?auth=signup',fetch_redirect_response=False)
-    def test_checkin_validation(self):
-        form=CheckinForm(QUESTIONS,{f'q{i}':'1' for i in range(1,11)})
-        self.assertTrue(form.is_valid())
-        form=CheckinForm(QUESTIONS,{f'q{i}':'5' for i in range(1,11)})
-        self.assertFalse(form.is_valid())
-        form=CheckinForm(QUESTIONS,{})
-        self.assertFalse(form.is_valid())
+
+class SinglePageTests(SimpleTestCase):
+    def test_home_is_only_interface(self):
+        response = self.client.get(reverse('home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Mental Health Detector')
+        self.assertContains(response, 'How\'s your heart today?')
+        self.assertNotContains(response, 'Log in')
+        self.assertNotContains(response, 'Sign up')
+
+    def test_health(self):
+        response = self.client.get(reverse('health'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['mode'], 'local-only')
+
+    def test_old_login_and_demo_redirect(self):
+        for route in ('/signup/', '/accounts/login/', '/demo/'):
+            self.assertRedirects(self.client.get(route), '/', fetch_redirect_response=False)
+        self.assertRedirects(self.client.get('/demo/?view=checkin'), '/?view=checkin', fetch_redirect_response=False)
+
+    def test_old_auth_posts_are_not_accepted(self):
+        self.assertEqual(self.client.post('/accounts/login/', {'username':'x','password':'y'}).status_code,405)
+        self.assertEqual(self.client.post('/signup/', {'username':'x'}).status_code,405)
+
+    def test_cloud_routes_no_longer_exposed(self):
+        self.assertEqual(self.client.get('/api/config/').status_code,404)
+        self.assertEqual(self.client.get('/api/journals/').status_code,404)

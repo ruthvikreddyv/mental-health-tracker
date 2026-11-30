@@ -1,2 +1,0 @@
-/* Intentional overrides for progressive enhancements. */
-[data-enhanced-survey="true"] .question:not(.is-current) { display:none; }
