@@ -3,12 +3,14 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f6f7f1">
+  <meta name="theme-color" content="#f8f9fd">
   <meta name="description" content="Mental Health Detector is a calm, local-first space for a daily mood check-in, reflection, and self-care. No account needed.">
   <title>Mental Health Detector — A gentler way to check in</title>
   <link rel="stylesheet" href="/static/detector/onepage.css">
+  <link rel="stylesheet" href="/static/detector/depth.css">
   <script src="/static/detector/onepage.js" defer></script>
   <script src="/static/detector/interactive.js" defer></script>
+  <script src="/static/detector/depth.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -23,7 +25,19 @@
     <section id="top" class="hero">
       <div class="wrap hero-grid">
         <div class="hero-content"><span class="eyebrow"><span class="eyebrow-flower" aria-hidden="true">✳</span> A little space to be you</span><h1>Every feeling <em>has a place</em> here.</h1><p class="hero-lead">Some days are light, some are a little heavier. Take a moment to notice how you're doing, without pressure or judgment.</p><div class="hero-actions"><a class="btn btn-dark" href="#checkin">Check in with myself <span aria-hidden="true">↗</span></a><a class="btn btn-quiet" href="#journal">Write a reflection <span aria-hidden="true">→</span></a></div><div class="hero-foot"><span class="hero-seal" aria-hidden="true">✓</span> No account. No cloud journal storage. Just your space.</div><div class="daily-note" id="daily-note" aria-live="polite"><span class="daily-note-icon" aria-hidden="true">✳</span><div><strong id="daily-greeting">A little moment for yourself</strong><p id="daily-subtext">Your own pace is enough.</p></div><a href="#checkin" aria-label="Start a check-in">↗</a></div></div>
-        <div class="hero-art" aria-hidden="true"><div class="art-stem"></div><span class="art-leaf leaf-a"></span><span class="art-leaf leaf-b"></span><span class="art-leaf leaf-c"></span><span class="art-leaf leaf-d"></span><span class="art-leaf leaf-e"></span><span class="art-leaf leaf-f"></span><div class="art-sun"></div><span class="art-dots">· · ·</span><div class="art-note"><span>Small moments<br>make a difference.</span><span class="note-star">✳</span></div></div>
+        <div class="hero-art aura-viewport" id="aura-viewport">
+          <div class="aura-grid" aria-hidden="true"></div>
+          <div class="aura-scene" aria-hidden="true">
+            <div class="aura-halo"></div><div class="aura-shadow"></div>
+            <div class="aura-ring aura-ring-one"></div><div class="aura-ring aura-ring-two"></div>
+            <div class="aura-sphere"><span class="aura-sphere-inner"></span></div>
+            <span class="aura-satellite aura-satellite-one"></span><span class="aura-satellite aura-satellite-two"></span><span class="aura-satellite aura-satellite-three"></span>
+            <div class="aura-glass aura-glass-top"><span class="aura-icon">✦</span><div><small>YOUR OWN PACE</small><strong>A moment for yourself</strong></div></div>
+            <div class="aura-glass aura-glass-bottom"><span class="aura-icon">◌</span><div><small>GENTLE REMINDER</small><strong>Every feeling belongs</strong></div></div>
+          </div>
+          <div class="aura-toolbar"><button class="aura-motion-toggle" id="motion-toggle" type="button" aria-pressed="true" aria-label="Toggle decorative three-dimensional motion">3D motion: On</button></div>
+          <span class="aura-caption" aria-hidden="true">THE CALM STUDIO</span>
+        </div>
       </div>
     </section>
     <section id="checkin" class="section wrap checkin-section" aria-labelledby="checkin-title">
