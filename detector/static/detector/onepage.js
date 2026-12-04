@@ -29,7 +29,7 @@
     high: { id: 'personal', title: 'What is helping things feel good?', hint: 'Noticing the good can be meaningful, too.', options: ['Good company','A small achievement','Time to myself','Something exciting','Rest and recovery','I am not sure'] }
   };
   let data = blank(), selectedMood = null, wizardQuestions = [], wizardIndex = 0, answers = {}, toastTimer = null;
-  let breathingTimer = null, breathElapsed = 0, storageAvailable = true, showAllEntries = false;
+  let breathingTimer = null, breathElapsed = 0, breathDuration = 60, breathPaused = false, storageAvailable = true, showAllEntries = false;
   const scrollToEl = id => { const el = $(id); if (el) el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
   const humanDate = date => { const d = new Date(date); return Number.isFinite(d.getTime()) ? d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}) : 'Earlier'; };
   const dateKey = date => { const d = new Date(date); return Number.isFinite(d.getTime()) ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` : ''; };
@@ -96,6 +96,7 @@
     const entry={id:id(),mood:selectedMood,at:new Date().toISOString(),answers:{...answers}};
     data.checkins.unshift(entry); data.checkins=data.checkins.slice(0,MAX_RECORDS);
     if(!saveData()){data.checkins.shift();return;}
+    window.dispatchEvent(new CustomEvent('mhd:checkin-complete',{detail:{mood:selectedMood,answers:{...answers}}}));
     $('wizard').classList.add('hidden');$('checkin-result').classList.remove('hidden');
     $('result-heading').textContent=selectedMood<=2?'Thank you for being here today.':selectedMood===3?'An honest moment matters.':'Hold on to this moment.';
     $('result-copy').textContent=moodReplies[selectedMood]+' Your feelings can shift; this is only a snapshot of today.';
@@ -111,8 +112,10 @@
   function renderEntries() {
     const holder=$('entry-list');holder.replaceChildren();
     $('entry-count').textContent=`${data.journals.length} saved`;
-    if(!data.journals.length){const showButton=$('show-all-entries');if(showButton)showButton.classList.add('hidden');const p=document.createElement('p');p.className='empty-state';p.textContent='Your reflections will appear here after you save one.';holder.append(p);return;}
-    data.journals.slice(0,showAllEntries?MAX_RECORDS:6).forEach(entry=>{
+    const query=($('journal-search')?.value||'').trim().toLocaleLowerCase();
+    const visible=data.journals.filter(e=>e.text.toLocaleLowerCase().includes(query));
+    if(!visible.length){const showButton=$('show-all-entries');if(showButton)showButton.classList.add('hidden');const p=document.createElement('p');p.className='empty-state';p.textContent=query?'No reflections match your search.':'Your reflections will appear here after you save one.';holder.append(p);return;}
+    visible.slice(0,showAllEntries?MAX_RECORDS:6).forEach(entry=>{
       const card=document.createElement('article');card.className='entry';const top=document.createElement('div');top.className='entry-top';
       const time=document.createElement('time');time.dateTime=entry.at;time.textContent=humanDate(entry.at);
       const del=document.createElement('button');del.type='button';del.textContent='Delete';del.setAttribute('aria-label','Delete reflection from '+humanDate(entry.at));
@@ -120,7 +123,7 @@
       top.append(time,del);const text=document.createElement('p');text.textContent=entry.text;card.append(top,text);holder.append(card);
     });
     const showButton=$('show-all-entries');
-    if(showButton){showButton.classList.toggle('hidden',data.journals.length<=6);showButton.textContent=showAllEntries?'Show fewer reflections ↑':'Show all reflections ↓';}
+    if(showButton){showButton.classList.toggle('hidden',visible.length<=6);showButton.textContent=showAllEntries?'Show fewer reflections ↑':'Show all reflections ↓';}
   }
   function renderInsights() {
     $('insights-total').textContent=String(data.checkins.length);
@@ -129,7 +132,7 @@
     let activeDays=0;
     days.forEach(day=>{
       const key=dateKey(day), found=data.checkins.filter(c=>dateKey(c.at)===key).sort((a,b)=>b.at.localeCompare(a.at))[0];if(found)activeDays++;
-      const col=document.createElement('div');col.className='chart-day';const track=document.createElement('div');track.className='chart-bar-track';const bar=document.createElement('span');bar.className='chart-bar';bar.style.height=found?`${Number(found.mood)*20}%`:'0%';track.append(bar);
+      const col=document.createElement('button');col.type='button';col.className='chart-day';col.dataset.day=key;col.setAttribute('aria-pressed','false');col.setAttribute('aria-label',found?`${humanDate(day)}: ${moodNames[found.mood]}`:`${humanDate(day)}: no recorded check-in`);const track=document.createElement('div');track.className='chart-bar-track';const bar=document.createElement('span');bar.className='chart-bar';bar.style.height=found?`${Number(found.mood)*20}%`:'0%';track.append(bar);
       const label=document.createElement('small');label.textContent=day.toLocaleDateString(undefined,{weekday:'short'}).slice(0,2);
       col.title=found?`${day.toLocaleDateString()}: ${moodNames[Number(found.mood)]}`:`${day.toLocaleDateString()}: no check-in`;
       col.append(track,label);holder.append(col);
@@ -144,7 +147,7 @@
     data.journals.unshift(entry);data.journals=data.journals.slice(0,MAX_RECORDS);
     if(!saveData()){data.journals.shift();return;}
     textarea.value='';$('char-count').textContent='0 / 2,000';$('journal-feedback').textContent='Your reflection is saved on this device.';
-    renderEntries();notify('Reflection saved.');
+    renderEntries();window.dispatchEvent(new Event('mhd:journal-saved'));notify('Reflection saved.');
   }
   function exportData() {
     const blob=new Blob([JSON.stringify({...data,exported_at:new Date().toISOString()},null,2)],{type:'application/json'});
@@ -153,25 +156,26 @@
   function clearData() {
     if(!window.confirm('Delete ALL check-ins and reflections from this browser? This cannot be undone. Export a copy first if you want to keep them.'))return;
     try {localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(LEGACY_KEY);}catch(e){notify('Browser storage could not be cleared.');return;}
-    data=blank();selectedMood=null;document.querySelectorAll('[data-mood]').forEach(b=>b.setAttribute('aria-pressed','false'));$('mood-next').classList.add('hidden');$('wizard').classList.add('hidden');$('checkin-result').classList.add('hidden');$('journal-text').value='';$('char-count').textContent='0 / 2,000';renderEntries();renderInsights();notify('Your saved data was deleted from this browser.');
+    data=blank();selectedMood=null;document.querySelectorAll('[data-mood]').forEach(b=>b.setAttribute('aria-pressed','false'));$('mood-next').classList.add('hidden');$('wizard').classList.add('hidden');$('checkin-result').classList.add('hidden');$('journal-text').value='';$('char-count').textContent='0 / 2,000';renderEntries();renderInsights();window.dispatchEvent(new Event('mhd:data-cleared'));notify('Your saved data was deleted from this browser.');
   }
   function updateBreath() {
-    if(breathElapsed>=60){stopBreathing(true);return;}
+    if(breathElapsed>=breathDuration){stopBreathing(true);return;}
     const phase=breathElapsed%10, inhale=phase<4;const circle=$('breath-circle');circle.classList.toggle('is-inhaling',inhale);
-    $('breath-text').textContent=inhale?'Breathe in':'Breathe out';$('breath-counter').textContent=`${60-breathElapsed} seconds remaining`;
+    $('breath-text').textContent=inhale?'Breathe in':'Breathe out';$('breath-counter').textContent=`${breathDuration-breathElapsed} seconds remaining`;
   }
   function stopBreathing(finished=false) {
-    if(breathingTimer!==null) clearInterval(breathingTimer);breathingTimer=null;$('breath-circle').classList.remove('is-inhaling');
+    if(breathingTimer!==null) clearInterval(breathingTimer);breathingTimer=null;$('breath-circle').classList.remove('is-inhaling','is-paused');
     $('breath-text').textContent=finished?'Well done.':'Take a moment';$('breath-counter').textContent=finished?'You made space for yourself.':'A gentle reset';
-    $('breath-toggle').classList.remove('hidden');$('breath-stop').classList.add('hidden');
+    $('breath-toggle').classList.remove('hidden');$('breath-stop').classList.add('hidden');$('breath-pause').classList.add('hidden');breathPaused=false;
   }
   function startBreathing() {
-    stopBreathing();breathElapsed=0;$('breath-toggle').classList.add('hidden');$('breath-stop').classList.remove('hidden');updateBreath();
-    breathingTimer=setInterval(()=>{breathElapsed++;updateBreath();},1000);
+    stopBreathing();breathElapsed=0;$('breath-toggle').classList.add('hidden');$('breath-stop').classList.remove('hidden');$('breath-pause').classList.remove('hidden');$('breath-pause').textContent='Pause';updateBreath();
+    breathingTimer=setInterval(()=>{if(!breathPaused){breathElapsed++;updateBreath();}},1000);
   }
   function bind() {
     document.querySelectorAll('[data-mood]').forEach(b=>b.addEventListener('click',()=>moodButton(Number(b.dataset.mood))));
     $('begin-checkin').addEventListener('click',begin);
+    $('save-mood-quick').addEventListener('click',()=>{if(!selectedMood)return;answers={};finishCheckin();});
     $('wizard-close').addEventListener('click',()=>{$('wizard').classList.add('hidden');scrollToEl('checkin');});
     $('wizard-back').addEventListener('click',()=>{if(wizardIndex>0){wizardIndex--;renderQuestion();}});
     $('wizard-next').addEventListener('click',()=>advance());$('wizard-skip').addEventListener('click',()=>advance(true));
@@ -179,9 +183,12 @@
     const textarea=$('journal-text');textarea.addEventListener('input',()=>{$('char-count').textContent=`${textarea.value.length.toLocaleString()} / 2,000`;$('journal-feedback').textContent='';});
     $('save-entry').addEventListener('click',writeJournal);
     $('show-all-entries').addEventListener('click',()=>{showAllEntries=!showAllEntries;renderEntries();});
+    $('journal-search').addEventListener('input',()=>{showAllEntries=false;renderEntries();});
     document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{const prompt=b.dataset.prompt;textarea.value=(textarea.value.trim()?textarea.value.trim()+'\n\n':'')+prompt;textarea.dispatchEvent(new Event('input'));textarea.focus();scrollToEl('journal');}));
     $('export-data').addEventListener('click',exportData);$('clear-data').addEventListener('click',clearData);
     $('breath-toggle').addEventListener('click',startBreathing);$('breath-stop').addEventListener('click',()=>stopBreathing());
+    $('breath-pause').addEventListener('click',()=>{breathPaused=!breathPaused;$('breath-pause').textContent=breathPaused?'Resume':'Pause';$('breath-circle').classList.toggle('is-paused',breathPaused);$('breath-text').textContent=breathPaused?'Paused':(breathElapsed%10<4?'Breathe in':'Breathe out');});
+    document.querySelectorAll('[data-breath-length]').forEach(button=>button.addEventListener('click',()=>{breathDuration=Number(button.dataset.breathLength);document.querySelectorAll('[data-breath-length]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));if(breathingTimer!==null)startBreathing();else $('breath-counter').textContent=`A ${breathDuration}-second reset`; }));
     document.addEventListener('visibilitychange',()=>{if(document.hidden&&breathingTimer!==null)stopBreathing();});
     const view=new URLSearchParams(location.search).get('view');const oldMap={checkin:'checkin',journal:'journal',insights:'insights',overview:'checkin',support:'reset',settings:'insights'};
     if(view&&oldMap[view])setTimeout(()=>scrollToEl(oldMap[view]),100);
