@@ -1,7 +1,5 @@
 # Mental Health Detector
 
-**Live app:** https://mental-health-tracker-rosy.vercel.app/
-
 A calm, interactive, one-page mood and reflection experience with a soft three-dimensional visual design. No account, login, signup, or third-party analytics scripts.
 
 ## 3D design
