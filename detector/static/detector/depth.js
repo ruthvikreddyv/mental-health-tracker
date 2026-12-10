@@ -11,22 +11,29 @@
   let choice=null;
   try {choice=localStorage.getItem(key);} catch(_) {}
   let enabled=choice === null ? !media.matches : choice==='on';
+  let frame = 0;
+  const resetScene = () => {
+    cancelAnimationFrame(frame);
+    scene.style.setProperty('--scene-rx', '0deg');
+    scene.style.setProperty('--scene-ry', '0deg');
+    scene.style.setProperty('--glow-x', '50%');
+    scene.style.setProperty('--glow-y', '44%');
+  };
   const sync=()=>{
     document.body.classList.toggle('motion-disabled',!enabled);
     toggle.setAttribute('aria-pressed',String(enabled));
     toggle.textContent=enabled?'3D motion: On':'3D motion: Off';
-    if(!enabled || !fine.matches){scene.style.setProperty('--scene-rx','0deg');scene.style.setProperty('--scene-ry','0deg');}
+    if (!enabled || !fine.matches) resetScene();
     document.querySelectorAll('.depth-card, .mood-button').forEach(el=>{
-      if(!enabled){el.style.removeProperty('--tilt-x');el.style.removeProperty('--tilt-y');el.style.removeProperty('--mood-x');el.style.removeProperty('--mood-y');}
+      if(!enabled || !fine.matches){el.style.removeProperty('--tilt-x');el.style.removeProperty('--tilt-y');el.style.removeProperty('--mood-x');el.style.removeProperty('--mood-y');}
     });
   };
   sync();
   toggle.addEventListener('click',()=>{enabled=!enabled;choice=enabled?'on':'off';try{localStorage.setItem(key,choice);}catch(_){}sync();});
   media.addEventListener?.('change', e=>{if(choice===null){enabled=!e.matches;sync();}});
-  if(!fine.matches) return;
-  let frame=0;
+  fine.addEventListener?.('change', sync);
   scene.addEventListener('pointermove',event=>{
-    if(!enabled || event.pointerType==='touch')return;
+    if (!enabled || !fine.matches || event.pointerType === 'touch') return;
     const r=scene.getBoundingClientRect();
     const x=Math.max(-1,Math.min(1,2*(event.clientX-r.left)/r.width-1));
     const y=Math.max(-1,Math.min(1,2*(event.clientY-r.top)/r.height-1));
@@ -38,11 +45,11 @@
       scene.style.setProperty('--glow-y',(45+y*12).toFixed(1)+'%');
     });
   },{passive:true});
-  scene.addEventListener('pointerleave',()=>{cancelAnimationFrame(frame);scene.style.setProperty('--scene-rx','0deg');scene.style.setProperty('--scene-ry','0deg');scene.style.setProperty('--glow-x','50%');scene.style.setProperty('--glow-y','44%');});
+  scene.addEventListener('pointerleave', resetScene);
   for(const card of document.querySelectorAll('.mood-card,.journal-card,.chart-card,.insight-highlight,.grounding-card')){
     card.classList.add('depth-card');
     card.addEventListener('pointermove',event=>{
-      if(!enabled || event.pointerType==='touch')return;
+      if (!enabled || !fine.matches || event.pointerType === 'touch') return;
       const r=card.getBoundingClientRect();
       const x=2*(event.clientX-r.left)/r.width-1;
       const y=2*(event.clientY-r.top)/r.height-1;
@@ -55,7 +62,7 @@
   }
   for(const button of document.querySelectorAll('.mood-button')){
     button.addEventListener('pointermove',event=>{
-      if(!enabled || event.pointerType==='touch')return;
+      if (!enabled || !fine.matches || event.pointerType === 'touch') return;
       const r=button.getBoundingClientRect();
       button.style.setProperty('--mood-x',(-((event.clientY-r.top)/r.height-.5)*5).toFixed(2)+'deg');
       button.style.setProperty('--mood-y',(((event.clientX-r.left)/r.width-.5)*6).toFixed(2)+'deg');
