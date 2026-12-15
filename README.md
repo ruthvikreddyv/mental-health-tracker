@@ -4,8 +4,8 @@ A calm, interactive, one-page mood and reflection experience with a soft three-d
 
 ## 3D design
 
-- Layered, CSS-rendered hero artwork with a floating gradient orb, orbital rings, and glass-style cards. No image service or WebGL downloads.
-- Gentle pointer-driven parallax and card tilt on fine-pointer devices; touch screens stay stable.
+- A Canvas lotus projects three-dimensional petals over water. The flower follows the pointer, responds to taps and takes its colour from the selected mood.
+- The scene stops rendering when hidden. Flower controls and the breathing animation respect reduced motion.
 - A visible **3D motion: On/Off** preference is saved locally, and operating-system reduced-motion preferences are honored.
 - Core mood, journal, breathing, and insight interactions remain independent of the visual effects.
 
