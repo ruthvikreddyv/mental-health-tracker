@@ -144,6 +144,7 @@
     if (!selectedMood) { notify('Choose how you feel to begin.'); return; }
     wizardQuestions = [tailored[selectedMood<=2?'low':selectedMood>=4?'high':'neutral'],...prompts];
     wizardIndex=0; answers={};
+    $('mood-next').classList.add('hidden');
     $('checkin-result').classList.add('hidden');$('wizard').classList.remove('hidden'); renderQuestion();scrollToEl('wizard');
   }
   function renderQuestion() {
@@ -249,7 +250,7 @@
     document.querySelectorAll('[data-mood]').forEach(b=>b.addEventListener('click',()=>moodButton(Number(b.dataset.mood))));
     $('begin-checkin').addEventListener('click',begin);
     $('save-mood-quick').addEventListener('click',()=>{if(!selectedMood)return;answers={};finishCheckin();});
-    $('wizard-close').addEventListener('click',()=>{$('wizard').classList.add('hidden');scrollToEl('checkin');});
+    $('wizard-close').addEventListener('click',()=>{$('wizard').classList.add('hidden');$('mood-next').classList.remove('hidden');scrollToEl('checkin');});
     $('wizard-back').addEventListener('click',()=>{if(wizardIndex>0){wizardIndex--;renderQuestion();}});
     $('wizard-next').addEventListener('click',()=>advance());$('wizard-skip').addEventListener('click',()=>advance(true));
     $('checkin-again').addEventListener('click',()=>{selectedMood=null;$('mood-next').classList.add('hidden');$('checkin-result').classList.add('hidden');document.querySelectorAll('[data-mood]').forEach(b=>b.setAttribute('aria-pressed','false'));scrollToEl('checkin');});
