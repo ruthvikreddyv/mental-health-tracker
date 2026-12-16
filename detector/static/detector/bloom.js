@@ -3,12 +3,8 @@
   'use strict';
   const canvas = document.getElementById('lotus');
   const pen = canvas.getContext('2d');
-  const motion = document.getElementById('motion-toggle');
-  const bloom = document.getElementById('bloom');
+  const flower = canvas.parentElement;
   const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-  const key = 'mental_health_detector_depth_motion_v1';
-  let preference;
-  try { preference = localStorage.getItem(key); } catch {}
   const {sin, cos, PI} = Math;
   let x = 0, y = 0, tx = 0, ty = 0, time = 0, last = 0, frame = 0;
   let visible = true, moving = true, pulse = 0, hue = 345, target = 345;
@@ -122,28 +118,21 @@
     else if(visible) draw();
   }
   function sync(){
-    moving=!reduce.matches && preference!=='off';
+    moving=!reduce.matches;
     document.body.classList.toggle('motion-disabled',!moving);
-    motion.setAttribute('aria-pressed',String(moving));
-    motion.textContent=reduce.matches?'Reduced motion':moving?'3D motion: On':'3D motion: Off';
-    motion.disabled=reduce.matches;
-    bloom.hidden=!moving;
+    flower.disabled=!moving;
+    if(moving) flower.setAttribute('aria-label','Open the lotus');
+    else flower.setAttribute('aria-label','Lotus');
     if(!moving){pulse=x=y=tx=ty=0;hue=target;}
     draw(); play();
   }
-  motion.addEventListener('click',()=>{
-    preference=moving?'off':'on';
-    try{localStorage.setItem(key,preference);}catch{}
-    sync();
-  });
   reduce.addEventListener('change',sync);
   document.addEventListener('visibilitychange',play);
   if('IntersectionObserver' in window){
     new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;play();}).observe(canvas);
   }
   function open(){if(moving) pulse=1;}
-  bloom.addEventListener('click',open);
-  canvas.addEventListener('click',open);
+  flower.addEventListener('click',open);
   canvas.addEventListener('pointermove',e=>{
     if(!moving || e.pointerType==='touch')return;
     const box=canvas.getBoundingClientRect();

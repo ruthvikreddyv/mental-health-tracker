@@ -7,10 +7,10 @@
   <meta name="description" content="Mental Health Detector is a calm, local-first space for a daily mood check-in, reflection, and self-care. No account needed.">
   <title>Mental Health Detector — A gentler way to check in</title>
   <link rel="stylesheet" href="/static/detector/onepage.css">
-  <link rel="stylesheet" href="/static/detector/bloom.css">
+  <link rel="stylesheet" href="/static/detector/bloom.css?v=2">
   <script src="/static/detector/onepage.js" defer></script>
   <script src="/static/detector/interactive.js" defer></script>
-  <script src="/static/detector/bloom.js" defer></script>
+  <script src="/static/detector/bloom.js?v=2" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -26,11 +26,9 @@
       <div class="wrap hero-grid">
         <div class="hero-content"><span class="eyebrow"><span class="eyebrow-flower" aria-hidden="true">✳</span> Your daily check-in</span><h1>Every feeling<br>has a <em>place here.</em></h1><p class="hero-lead">Choose a mood, write down a thought, or take a breathing break. Start wherever feels right.</p><div class="hero-actions"><a class="btn btn-dark" href="#checkin">Check in <span aria-hidden="true">↗</span></a><a class="btn btn-quiet" href="#journal">Open journal <span aria-hidden="true">→</span></a></div><div class="daily-note" id="daily-note" aria-live="polite"><span class="daily-note-icon" aria-hidden="true">✳</span><div><strong id="daily-greeting">A little moment for yourself</strong><p id="daily-subtext">Your own pace is enough.</p></div><a href="#checkin" aria-label="Start a check-in">↗</a></div></div>
         <div class="pond" id="pond">
-          <canvas id="lotus" width="600" height="520" aria-hidden="true"></canvas>
-          <div class="pond-controls">
-            <button type="button" id="bloom" aria-label="Open the flower and send a ripple across the water">✳ &nbsp; Bloom</button>
-            <button id="motion-toggle" type="button" aria-pressed="true">3D motion: On</button>
-          </div>
+          <button type="button" class="flower" aria-label="Open the lotus" disabled>
+            <canvas id="lotus" width="600" height="520" aria-hidden="true"></canvas>
+          </button>
         </div>
       </div>
     </section>

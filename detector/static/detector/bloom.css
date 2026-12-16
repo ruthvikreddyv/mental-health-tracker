@@ -23,9 +23,8 @@
 .pond{position:relative;align-self:center;isolation:isolate}
 .pond:before{content:"";position:absolute;inset:8% 13% 25%;background:radial-gradient(ellipse,#fff8de 10%,#fffcee69 52%,transparent 70%);z-index:-1}
 #lotus{display:block;width:100%;height:auto;cursor:pointer;touch-action:pan-y}
-.pond-controls{position:absolute;bottom:3%;width:100%;display:flex;justify-content:center;gap:9px}
-.pond button{border:1px solid #ffffff80;color:#204f48;background:#fffff795;border-radius:24px;padding:10px 17px;font-size:12px;font-weight:600;min-height:42px;box-shadow:0 6px 25px #12463a0a}
-.pond button:hover{background:#fffdf5}
+.pond .flower{display:block;width:100%;background:none;border:0;padding:0;opacity:1;border-radius:45%;cursor:pointer}
+.pond .flower:disabled{cursor:default}
 .section{padding-block:68px}
 .section h2{font-size:clamp(36px,4vw,58px)}
 .mood-button{background:linear-gradient(160deg,hsl(var(--tone) 80% 96%),#fffefa);border-color:hsl(var(--tone) 40% 88%);perspective:380px}
@@ -61,7 +60,6 @@
   .hero-grid{grid-template-columns:1fr;padding-block:36px 22px}
   .hero-content{margin:auto;width:100%}.hero h1{font-size:clamp(42px,11vw,65px)}
   .pond{width:min(100%,430px);margin:-12px auto 0}
-  .pond-controls{bottom:0}.pond button{font-size:11px;padding-inline:13px}
   .hero-actions{flex-direction:row;gap:8px;margin:18px 0}
   .hero-actions .btn{width:auto;padding:10px 15px;min-height:44px;font-size:13px;gap:6px}
   .daily-note{margin-top:16px;padding-top:12px}

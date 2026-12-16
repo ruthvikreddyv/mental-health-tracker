@@ -2,11 +2,10 @@
 
 A calm, interactive, one-page mood and reflection experience with a soft three-dimensional visual design. No account, login, signup, or third-party analytics scripts.
 
-## 3D design
+## Lotus design
 
 - A Canvas lotus projects three-dimensional petals over water. The flower follows the pointer, responds to taps and takes its colour from the selected mood.
-- The scene stops rendering when hidden. Flower controls and the breathing animation respect reduced motion.
-- A visible **3D motion: On/Off** preference is saved locally, and operating-system reduced-motion preferences are honored.
+- The scene stops rendering when hidden. The flower and the breathing exercise respect reduced motion.
 - Core mood, journal, breathing, and insight interactions remain independent of the visual effects.
 
 ## What's included

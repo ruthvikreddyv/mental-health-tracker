@@ -1,4 +1,4 @@
-/* Mental Health Detector · optional 3D presentation only; no network requests. */
+/* Mental Health Detector · optional presentation only; no network requests. */
 (() => {
   'use strict';
   const root=document.documentElement;
@@ -14,7 +14,6 @@
   const sync=()=>{
     document.body.classList.toggle('motion-disabled',!enabled);
     toggle.setAttribute('aria-pressed',String(enabled));
-    toggle.textContent=enabled?'3D motion: On':'3D motion: Off';
     if(!enabled || !fine.matches){scene.style.setProperty('--scene-rx','0deg');scene.style.setProperty('--scene-ry','0deg');}
     document.querySelectorAll('.depth-card, .mood-button').forEach(el=>{
       if(!enabled){el.style.removeProperty('--tilt-x');el.style.removeProperty('--tilt-y');el.style.removeProperty('--mood-x');el.style.removeProperty('--mood-y');}
