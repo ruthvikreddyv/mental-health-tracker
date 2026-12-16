@@ -89,3 +89,8 @@ fieldset button[aria-pressed=true],.btn-dark,.btn-primary,.btn-dark:hover{backgr
 .mood-button[aria-pressed=true]:after{width:18px;line-height:18px;font-size:11px;top:4px;right:4px}
 }
 @media(prefers-reduced-motion:reduce){.mood-button,.breath-circle,.friend,.shortcut i{transition:none!important;transform:none!important}}
+
+#ambience{width:42px;height:42px;flex:none;background:#f1eef7;color:#51496a;border:1px solid #e1daef;border-radius:50%;padding:0}
+#ambience:not([hidden]){display:grid;place-items:center}
+#ambience:hover,#ambience.playing{background:#e6dffe;color:#553795}
+#ambience:not(.playing) .sound-waves,#ambience.playing .silent{display:none}
