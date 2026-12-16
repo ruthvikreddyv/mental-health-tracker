@@ -7,7 +7,7 @@
   const MAX_RECORDS = 250;
   const $ = id => document.getElementById(id);
   const blank = () => ({ version: 1, checkins: [], journals: [] });
-  const moodNames = ['','Struggling','A bit low','Somewhere between','Pretty good','Really good'];
+  const moodNames = ['', 'Struggling', 'Low', 'Okay', 'Good', 'Great'];
   const moodReplies = {
     1: 'That sounds like a lot to carry. You can take this one small step at a time.',
     2: 'Thank you for noticing how you feel. You deserve a little softness today.',
@@ -63,7 +63,76 @@
     try { localStorage.setItem(STORAGE_KEY,JSON.stringify(data)); storageAvailable=true; return true; }
     catch (e) { storageAvailable=false; notify('Unable to save on this device. Check browser storage permissions.'); const status=$('save-status'); if(status) status.textContent='Local saving unavailable'; return false; }
   }
+  function refreshWeek(){
+    const today=new Date();
+    $('today').textContent=today.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+    const strip=$('days');
+    strip.replaceChildren();
+    $('week-detail').textContent='Select a day to see your check-ins.';
+    for(let n=6;n>=0;n--){
+      const day=new Date(today);
+      day.setDate(today.getDate()-n);
+      const key=dateKey(day);
+      const entries=data.checkins.filter(item=>dateKey(item.at)===key);
+      const button=document.createElement('button');
+      button.type='button';
+      button.textContent=day.toLocaleDateString(undefined,{weekday:'short'});
+      const badge=document.createElement('span');
+      badge.textContent=day.getDate();
+      button.append(badge);
+      if(entries.length) badge.style.background=['','#dbcbff','#bce1ff','#d9f5b7','#ffcabd','#ffdf89'][entries[0].mood];
+      if(!n) button.setAttribute('aria-current','date');
+      button.setAttribute('aria-label',humanDate(day)+', '+entries.length+' check-ins');
+      button.setAttribute('aria-pressed','false');
+      button.onclick=()=>{
+        for(const sibling of strip.children) sibling.setAttribute('aria-pressed',String(sibling===button));
+        $('week-detail').textContent=dayReport(key);
+      };
+      strip.append(button);
+    }
+  }
+  function dayReport(key){
+    const list=data.checkins.filter(item=>dateKey(item.at)===key);
+    if(!list.length)return 'No check-ins on this day.';
+    return list.map(({at,mood,answers:a})=>[
+      new Date(at).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}),
+      moodNames[mood],a.feelings,a.context,a.influence,a.energy,a.support
+    ].filter(x=>typeof x==='string' && x).join(' · ')).join('\n');
+  }
+  function collectTags(){
+    for(const group of $('tag-groups').children){
+      const selected=Array.from(group.querySelectorAll('[aria-pressed="true"]'),el=>el.textContent);
+      if(selected.length) answers[group.dataset.name]=selected.join(', ');
+    }
+  }
+  function offerTags(value){
+    const feelings=[
+      [],['Overwhelmed','Scared','Lonely','Angry','Numb'],['Tired','Sad','Worried','Frustrated','Disappointed'],
+      ['Calm','Unsure','Bored','Curious','Distracted'],['Content','Hopeful','Grateful','Proud','Relaxed'],
+      ['Excited','Joyful','Energised','Loved','Inspired']
+    ];
+    $('tag-groups').replaceChildren();
+    for(const [name,label,words] of [
+      ['feelings','More specifically',feelings[value]],
+      ['context','What’s on your mind?',['Work','Studies','Friends','Family','Sleep','Health','Exercise','Time alone']]
+    ]){
+      const group=document.createElement('fieldset');
+      group.dataset.name=name;
+      const legend=document.createElement('legend');
+      legend.textContent=label+' · optional';
+      group.append(legend);
+      for(const word of words){
+        const tag=document.createElement('button');
+        tag.type='button';tag.textContent=word;
+        tag.setAttribute('aria-pressed','false');
+        tag.onclick=()=>tag.setAttribute('aria-pressed',String(tag.getAttribute('aria-pressed')!=='true'));
+        group.append(tag);
+      }
+      $('tag-groups').append(group);
+    }
+  }
   function moodButton(value) {
+    offerTags(value);
     selectedMood = value;
     document.querySelectorAll('[data-mood]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.mood)===value)));
     $('mood-response').textContent = moodReplies[value];
@@ -93,15 +162,17 @@
     $('wizard-next').textContent=wizardIndex===wizardQuestions.length-1?'Save my check-in ✓':'Next →';
   }
   function finishCheckin() {
+    collectTags();
     const entry={id:id(),mood:selectedMood,at:new Date().toISOString(),answers:{...answers}};
     data.checkins.unshift(entry); data.checkins=data.checkins.slice(0,MAX_RECORDS);
     if(!saveData()){data.checkins.shift();return;}
+    $('mood-next').classList.add('hidden');
     window.dispatchEvent(new CustomEvent('mhd:checkin-complete',{detail:{mood:selectedMood,answers:{...answers}}}));
     $('wizard').classList.add('hidden');$('checkin-result').classList.remove('hidden');
     $('result-heading').textContent=selectedMood<=2?'Thank you for being here today.':selectedMood===3?'An honest moment matters.':'Hold on to this moment.';
     $('result-copy').textContent=moodReplies[selectedMood]+' Your feelings can shift; this is only a snapshot of today.';
     const holder=$('result-tags');holder.replaceChildren();
-    [moodNames[selectedMood],answers.support,answers.influence].filter(Boolean).forEach(t=>{const span=document.createElement('span');span.textContent=t;holder.append(span);});
+    [moodNames[selectedMood],answers.feelings,answers.context,answers.support,answers.influence].filter(Boolean).forEach(t=>{const span=document.createElement('span');span.textContent=t;holder.append(span);});
     renderInsights();notify('Your check-in was saved on this device.');scrollToEl('checkin-result');
   }
   function advance(skip=false) {
@@ -126,6 +197,8 @@
     if(showButton){showButton.classList.toggle('hidden',visible.length<=6);showButton.textContent=showAllEntries?'Show fewer reflections ↑':'Show all reflections ↓';}
   }
   function renderInsights() {
+    refreshWeek();
+    $('day-detail').textContent='Choose a day to revisit your check-ins.';
     $('insights-total').textContent=String(data.checkins.length);
     const holder=$('mood-chart');holder.replaceChildren();
     const days=[];for(let offset=6;offset>=0;offset--){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-offset);days.push(d);}
@@ -193,5 +266,11 @@
     const view=new URLSearchParams(location.search).get('view');const oldMap={checkin:'checkin',journal:'journal',insights:'insights',overview:'checkin',support:'reset',settings:'insights'};
     if(view&&oldMap[view])setTimeout(()=>scrollToEl(oldMap[view]),100);
   }
+  $('mood-chart').addEventListener('click',event=>{
+    const col=event.target.closest('.chart-day');
+    if(!col)return;
+    for(const bar of $('mood-chart').querySelectorAll('.chart-day'))bar.setAttribute('aria-pressed',String(bar===col));
+    $('day-detail').textContent=dayReport(col.dataset.day);
+  });
   data=loadData();renderEntries();renderInsights();bind();
 })();

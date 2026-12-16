@@ -5,7 +5,7 @@
   const $ = id => document.getElementById(id);
   const DATA_KEY = 'mental_health_detector_local_v1';
   const DRAFT_KEY = 'mental_health_detector_journal_draft_v1';
-  const moodNames = ['', 'Struggling', 'A bit low', 'Somewhere between', 'Pretty good', 'Really good'];
+  const moodNames = ['', 'Struggling', 'Low', 'Okay', 'Good', 'Great'];
   const ideas = {
     low: [
       'Take two slow breaths and notice where you feel most supported.',
@@ -64,17 +64,6 @@
     const d = validDate(value);
     return d ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` : '';
   }
-  function updateDaily() {
-    const hour = new Date().getHours();
-    const greeting = hour < 12 ? 'Good morning — how is your day beginning?' : hour < 17 ? 'Good afternoon — a moment to check in.' : 'Good evening — you can unwind here.';
-    $('daily-greeting').textContent = greeting;
-    const recent = readData().checkins.slice().filter(c => Number(c.mood) >= 1 && Number(c.mood) <= 5).sort((a,b) => String(b.at).localeCompare(String(a.at)))[0];
-    const d = recent && validDate(recent.at);
-    if(d) {
-      const when = dateKey(d) === dateKey(new Date()) ? 'today' : d.toLocaleDateString(undefined,{month:'short',day:'numeric'});
-      $('daily-subtext').textContent = `Your last check-in was ${when}: ${moodNames[Number(recent.mood)]}. You can check in again whenever you want.`;
-    } else $('daily-subtext').textContent = 'Start with one mood, or take your time exploring the page.';
-  }
   function updateStory() {
     const entries = readData().checkins;
     const since = new Date();since.setDate(since.getDate()-6);since.setHours(0,0,0,0);
@@ -89,23 +78,6 @@
       story = `You checked in on ${moods.length} different days this week. The most often selected mood was “${moodNames[Number(max[0])]}”. Every day can feel different.`;
     }
     $('pattern-story-text').textContent=story;
-  }
-  function initChartDetails() {
-    const chart=$('mood-chart');
-    if(!chart) return;
-    chart.addEventListener('click',event=>{
-      const col=event.target.closest('.chart-day');if(!col)return;
-      chart.querySelectorAll('.chart-day').forEach(b=>b.setAttribute('aria-pressed',String(b===col)));
-      const day=col.dataset.day;
-      const found=readData().checkins.filter(c=>dateKey(c.at)===day).sort((a,b)=>String(b.at).localeCompare(String(a.at)))[0];
-      if(!found){$('day-detail').textContent=`${day}: No saved check-in on this day.`;return;}
-      const parts=[`${day}: ${moodNames[Number(found.mood)] || 'Mood noted'}`];
-      if(found.answers && typeof found.answers==='object') {
-        if(typeof found.answers.influence==='string') parts.push(`Daily influence: ${found.answers.influence.slice(0,70)}`);
-        if(typeof found.answers.support==='string') parts.push(`Potential support: ${found.answers.support.slice(0,70)}`);
-      }
-      $('day-detail').textContent=parts.join(' · ');
-    });
   }
   function showIdea(mood, answers) {
     const key=mood<=2?'low':mood>=4?'high':'neutral';
@@ -136,7 +108,7 @@
       }
     });
     window.addEventListener('mhd:journal-saved',()=>{
-      clearTimeout(draftTimer);try{localStorage.removeItem(DRAFT_KEY)}catch(_){}status.textContent='Saved entry — draft cleared';updateDaily();
+      clearTimeout(draftTimer);try{localStorage.removeItem(DRAFT_KEY)}catch(_){}status.textContent='Saved entry — draft cleared';
     });
   }
   function addRandomPrompt() {
@@ -169,17 +141,17 @@
     $('grounding-exit').addEventListener('click',()=>{$('grounding-play').classList.add('hidden');$('grounding-start').classList.remove('hidden');});
   }
   function boot(){
-    updateDaily();updateStory();initChartDetails();setupDraft();setupGrounding();
+    updateStory();setupDraft();setupGrounding();
     $('surprise-prompt').addEventListener('click',addRandomPrompt);
     $('next-step-other').addEventListener('click',()=>{ideaIndex++;displayIdea();});
     $('next-step-journal').addEventListener('click',()=>{location.hash='journal';$('journal-text').focus();});
-    window.addEventListener('mhd:checkin-complete',ev=>{showIdea(ev.detail.mood,ev.detail.answers);updateDaily();updateStory();});
+    window.addEventListener('mhd:checkin-complete',ev=>{showIdea(ev.detail.mood,ev.detail.answers);updateStory();});
     window.addEventListener('mhd:data-cleared',()=>{
       clearTimeout(draftTimer);try{localStorage.removeItem(DRAFT_KEY)}catch(_){}
-      $('journal-search').value='';$('day-detail').textContent='Choose any bar to revisit a check-in.';$('next-step').classList.add('hidden');$('draft-status').textContent='Draft stays in this browser';updateDaily();updateStory();
+      $('journal-search').value='';$('day-detail').textContent='Choose any bar to revisit a check-in.';$('next-step').classList.add('hidden');$('draft-status').textContent='Draft stays in this browser';updateStory();
     });
     document.querySelectorAll('[data-mood]').forEach(button=>button.addEventListener('click',()=>{
-      $('checkin').dataset.mood=button.dataset.mood;
+
       $('next-step').classList.add('hidden');
     }));
   }

@@ -7,7 +7,10 @@ class SinglePageTests(SimpleTestCase):
         response = self.client.get(reverse('home'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Mental Health Detector')
-        self.assertContains(response, 'How\'s your heart today?')
+        self.assertContains(response, 'How are you feeling')
+        self.assertContains(response, 'class="mood-button"', count=5)
+        self.assertContains(response, 'id="tag-groups"')
+        self.assertContains(response, 'id="days"')
         self.assertNotContains(response, 'Log in')
         self.assertNotContains(response, 'Sign up')
 
