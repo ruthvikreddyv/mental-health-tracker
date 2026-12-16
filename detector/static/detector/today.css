@@ -95,31 +95,20 @@ fieldset button[aria-pressed=true],.btn-dark,.btn-primary,.btn-dark:hover{backgr
 #ambience:hover,#ambience.playing{background:#e6dffe;color:#553795}
 #ambience:not(.playing) .sound-waves,#ambience.playing .silent{display:none}
 
-.evening{display:flow-root;background:radial-gradient(ellipse at 50% 0,#253f55,transparent 70%),#101b2e}
-.brand,.welcome{color:#fbfdff}
-.brand-symbol,#ambience.playing{background:#8df1d3;color:#113b40}
-.site-header nav a,.welcome p{color:#d0deec}
-.site-header nav a:hover,.welcome h1 em,#today,.week a{color:#90f2d6}
-#ambience{background:#223551;border-color:#56708c;color:#e7f5ff}
-#ambience:hover{background:#beffec;color:#102239}
-.mood-grid .mood-button{
-  color:#fff;
-  background:radial-gradient(ellipse at 50% 28%,color-mix(in srgb,var(--shade) 32%,#172239),transparent 79%),#19273e;
-  border:1px solid color-mix(in srgb,var(--shade) 43%,#24324b)
-}
-.mood-grid .mood-button:before{background:radial-gradient(ellipse,#060e2099,transparent 67%)}
-.mood-grid .mood-button:is(:hover,[aria-pressed=true]){border-color:var(--pale);box-shadow:0 0 0 2px var(--shade),0 8px 25px #0002}
-.mood-button[aria-pressed=true]:after{color:#101b2e;background:var(--pale)}
-.week{background:#1b2b43;color:#f7fbff;border-color:#3a506a}
-#days button,.week #week-detail{color:#ccdaed}
-#days span{background:#344960;color:#fff}
-#days span[style]{color:#142335}
-#days [aria-current] span,#days :is(button:hover,button[aria-pressed=true]) span{outline-color:#90f2d6}
-.shortcut{color:#151e37}
-.shortcut small{color:#323049}
-.section-kicker,.subtle-label,.muted,.mood-next p,.journal-card textarea::placeholder,.search-shell input::placeholder,.save-status,.text-button,.entry-top time,.entries-title span,.editor-meta #draft-status,.empty-state,.insight-copy,.chart-day small,.chart-legend,.chart-interaction-hint,.privacy-line p,.grounding-card p,.footer p,.result-card p,.small-tag,.prompt-intro,.breath-duration button{color:#40546b}
-.result-disclaimer{color:#465870!important}
-.entry button,.btn-outline-danger{color:#913744}
-.breath-duration button[aria-pressed=true]{color:white;background:#0b4d50}
-.evening :focus-visible,.site-header :focus-visible{outline:3px solid #8df1d3;outline-offset:4px}
-.evening :is(.mood-next,.card) :focus-visible{outline-color:#11675e}
+
+:root{--bg:#fffbf3;--ink:#173e3b;--ink2:#304e4c;--muted:#425958;--sage:#146659;--sage-dark:#104c46;--line:#dedfd2;--mist:#e9f3ed;--surface:#fffefa}
+.site-header{background:#fffcf5f5;border-color:#244c401c}
+.site-header nav a,.brand,.welcome{color:var(--ink)}
+.brand-symbol,#ambience,#ambience.playing{background:#d8efe5;color:#11574b;border-color:#b5dad1}
+.site-header nav a:hover,#today,.welcome h1 em,.week a{color:#09594c}
+.evening{display:flow-root;background:radial-gradient(ellipse 50% 235px at 50% 12%,#fff6e7cf,transparent),url("lake.webp") center top/cover no-repeat #eaf2e8}
+.welcome p{color:#294748}
+.mood-grid .mood-button{color:#233a3a;background:linear-gradient(#fffdf7ef,color-mix(in srgb,var(--pale) 91%,transparent));border:1px solid #ffffffde;box-shadow:0 8px 25px #123d3922;backdrop-filter:blur(9px)}
+.mood-grid .mood-button:is(:hover,[aria-pressed=true]){background:var(--pale);border-color:white;box-shadow:0 0 0 3px #15594f,0 10px 22px #123d3930}
+.week,.mood-next{background:#fffdf7f5;color:var(--ink);border-color:#fff}
+#days button,.week #week-detail{color:#324f4b}
+#days span{background:#e0eee7;color:#194440}
+#journal{background:#f6f1e8}
+#reset{background:linear-gradient(100deg,#fffbf2e8 10%,#fff8f15e 70%),url("dusk.webp") center/cover no-repeat #f5e7ec}
+.site-header :focus-visible,.evening :focus-visible{outline:3px solid #07554b;outline-offset:3px}
+@media(max-width:760px){.evening{background-size:auto,auto 100%;background-position:center top}.welcome{background:radial-gradient(ellipse closest-side,#fff4e4,transparent)}#reset{background-image:linear-gradient(#fff9eee0,#fff9ef80),url("dusk.webp")}}
