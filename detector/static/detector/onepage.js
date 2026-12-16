@@ -1,4 +1,4 @@
-/* Mental Health Detector · a single-page, local-first reflection space.
+/* MoodNest · a single-page, local-first reflection space.
    This script makes no network requests and sends no mood or journal data to a server. */
 (() => {
   'use strict';
@@ -225,7 +225,7 @@
   }
   function exportData() {
     const blob=new Blob([JSON.stringify({...data,exported_at:new Date().toISOString()},null,2)],{type:'application/json'});
-    const url=URL.createObjectURL(blob), link=document.createElement('a');link.href=url;link.download='mental-health-detector-data.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);notify('Your data file is ready.');
+    const url=URL.createObjectURL(blob), link=document.createElement('a');link.href=url;link.download='moodnest-data.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);notify('Your data file is ready.');
   }
   function clearData() {
     if(!window.confirm('Delete ALL check-ins and reflections from this browser? This cannot be undone. Export a copy first if you want to keep them.'))return;

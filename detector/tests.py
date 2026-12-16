@@ -6,7 +6,8 @@ class SinglePageTests(SimpleTestCase):
     def test_home_is_only_interface(self):
         response = self.client.get(reverse('home'))
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, 'Mental Health Detector')
+        self.assertContains(response, 'MoodNest')
+        self.assertNotContains(response, 'class="privacy-chip"')
         self.assertContains(response, 'How are you feeling')
         self.assertContains(response, 'class="mood-button"', count=5)
         self.assertContains(response, 'id="tag-groups"')

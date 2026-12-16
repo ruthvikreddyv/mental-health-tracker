@@ -1,4 +1,4 @@
-/* Additional interactions for Mental Health Detector.
+/* Additional interactions for MoodNest.
    Everything below is local to this browser; no network calls, trackers or sign-in. */
 (() => {
   'use strict';

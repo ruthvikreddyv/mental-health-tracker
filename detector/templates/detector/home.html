@@ -4,21 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#fffbf4">
-  <meta name="description" content="Mental Health Detector is a calm, local-first space for a daily mood check-in, reflection, and self-care. No account needed.">
-  <title>Mental Health Detector — A gentler way to check in</title>
+  <meta name="description" content="MoodNest is a calm, local-first space for a daily mood check-in, reflection, and self-care. No account needed.">
+  <title>MoodNest — A gentler way to check in</title>
   <link rel="stylesheet" href="/static/detector/onepage.css">
-  <link rel="stylesheet" href="/static/detector/today.css">
-  <script src="/static/detector/onepage.js?v=5" defer></script>
-  <script src="/static/detector/interactive.js?v=4" defer></script>
+  <link rel="stylesheet" href="/static/detector/today.css?v=2">
+  <script src="/static/detector/onepage.js?v=6" defer></script>
+  <script src="/static/detector/interactive.js?v=5" defer></script>
   <script src="/static/detector/today.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="wrap header-inner">
-      <a class="brand" href="#top" aria-label="Mental Health Detector home"><span class="brand-symbol" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 28 28" fill="none"><path d="M14 4v20M4 14h20M7 7l14 14M21 7 7 21" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><circle cx="14" cy="14" r="4.5" fill="#F6F7F1" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="brand-text">Mental Health <strong>Detector</strong></span></a>
+      <a class="brand" href="#top" aria-label="MoodNest home"><span class="brand-symbol" aria-hidden="true"><svg width="27" height="27" viewBox="0 0 28 28" fill="none"><path d="M14 4v20M4 14h20M7 7l14 14M21 7 7 21" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/><circle cx="14" cy="14" r="4.5" fill="#F6F7F1" stroke="currentColor" stroke-width="1.6"/></svg></span><span class="brand-text">MoodNest</span></a>
       <nav class="header-links" aria-label="Main navigation"><a href="#checkin">Check in</a><a href="#journal">Journal</a><a href="#insights">My patterns</a><a href="#reset">Take a pause</a></nav>
-      <span class="privacy-chip"><span class="status-dot" aria-hidden="true"></span>Saved in this browser</span>
     </div>
   </header>
   <main id="main">
@@ -90,6 +89,6 @@
     <section id="reset" class="section calm-section" aria-labelledby="reset-title"><div class="wrap calm-grid"><div><span class="section-kicker">JUST BREATHE</span><h2 id="reset-title">Take a<br><em>breathing break.</em></h2><p>When things feel busy, try a short breathing break. There's nowhere else you need to be right now.</p><div class="breath-duration" role="group" aria-label="Breathing exercise length"><button type="button" data-breath-length="30" aria-pressed="false">30 sec</button><button type="button" data-breath-length="60" aria-pressed="true">1 min</button><button type="button" data-breath-length="90" aria-pressed="false">90 sec</button></div><div class="calm-actions"><button type="button" id="breath-toggle" class="btn btn-dark">Start a breathing break <span aria-hidden="true">→</span></button><button type="button" id="breath-pause" class="btn btn-quiet hidden">Pause</button><button type="button" id="breath-stop" class="btn btn-quiet hidden">Stop</button></div></div><div class="breath-stage"><div id="breath-circle" class="breath-circle"><div class="breath-circle-inner"><strong id="breath-text">Take a moment</strong><small id="breath-counter">A gentle reset</small></div></div></div></div><div class="wrap grounding-wrap"><div class="grounding-card"><div class="grounding-intro"><span class="subtle-label">A DIFFERENT KIND OF RESET</span><h3>Try a 5-senses grounding moment</h3><p>Notice what is around you. Nothing to type, nothing to save — simply follow the prompts at your own pace.</p><button type="button" class="btn btn-quiet" id="grounding-start">Try this exercise <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2 14 14 2M3 2h11v11"/></svg></button></div><div class="grounding-play hidden" id="grounding-play" aria-live="polite"><div class="grounding-step-count" id="grounding-count">1 / 5</div><h3 id="grounding-prompt">Notice five things you can see.</h3><p id="grounding-hint">Look around slowly. You can keep your answer to yourself.</p><div class="grounding-progress" id="grounding-progress" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="grounding-controls"><button type="button" id="grounding-back" class="btn btn-quiet">← Back</button><button type="button" id="grounding-next" class="btn btn-dark">Next prompt →</button><button type="button" id="grounding-exit" class="text-button">Close</button></div></div></div></div>
     </section>
   </main>
-  <footer class="footer"><div class="wrap footer-inner"><div class="footer-brand">Mental Health Detector <span>·</span> Made for everyday moments.</div><p>Not a medical tool or crisis service. If you're in immediate danger, contact local emergency services or someone you trust.</p></div></footer>
+  <footer class="footer"><div class="wrap footer-inner"><div class="footer-brand">MoodNest <span>·</span> Made for everyday moments.</div><p>Not a medical tool or crisis service. If you're in immediate danger, contact local emergency services or someone you trust.</p></div></footer>
   <div id="toast" role="status" aria-live="polite" class="toast" hidden></div>
 </body></html>

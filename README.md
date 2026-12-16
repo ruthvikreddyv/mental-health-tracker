@@ -1,4 +1,4 @@
-# Mental Health Detector
+# MoodNest
 
 An account-free mood tracker with optional emotion and activity tags. The seven-day view lists every check-in recorded on the selected date. The bar chart uses the latest entry each day. Existing journal entries and check-ins stay in the same browser storage.
 

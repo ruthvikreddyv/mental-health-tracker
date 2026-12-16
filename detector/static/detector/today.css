@@ -1,7 +1,7 @@
 :root{--bg:#faf9f6;--ink:#262337;--ink2:#38364a;--muted:#645f70;--sage:#6c56ae;--sage-dark:#332a50;--line:#e6e2e8;--surface:white;--mist:#f4f1fc;--shadow:0 8px 32px #38285507}
 body{font-family:system-ui,sans-serif;background:radial-gradient(ellipse 70% 530px at 50% 0,#eee8ff,transparent),var(--bg)}
 .site-header{background:#faf9f6ef;border-color:var(--line);height:74px}
-.brand-symbol,.privacy-chip{background:#ebe5ff;color:#473879;border:none}.brand-symbol{border-radius:50%}
+.brand-symbol{background:#ebe5ff;color:#473879;border:none}.brand-symbol{border-radius:50%}
 .header-links a,.section-kicker,.subtle-label,.muted,.mood-next p{color:#554e67}
 .header-links a:hover{color:#7147c4}
 .section{padding-block:66px}
