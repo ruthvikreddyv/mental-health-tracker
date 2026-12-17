@@ -196,3 +196,24 @@ body::after{background-image:repeating-radial-gradient(ellipse at 20% 40%,transp
 }
 @media(prefers-reduced-motion:no-preference){:is(#reset-title)::before{animation:floatBadge 4.6s ease-in-out infinite alternate}}
 @media(max-width:540px){:is(#reset-title)::before{width:35px;height:35px;margin-right:10px}}
+
+.petal-field{position:absolute;inset:0 0 auto;height:min(100%,820px);pointer-events:none;overflow:hidden;z-index:0}
+.petal-field i{width:21px;height:34px;position:absolute;top:30%;left:4%;border-radius:80% 8% 80% 12%;background:linear-gradient(135deg,#fff,var(--accent));opacity:.48;box-shadow:0 6px 16px #0a142823}
+.petal-field i:nth-child(1){top:7%;left:2%;rotate:0deg;animation-delay:-0s;scale:0.45}
+.petal-field i:nth-child(2){top:36%;left:9%;rotate:64deg;animation-delay:-1.41s;scale:0.53}
+.petal-field i:nth-child(3){top:65%;left:95%;rotate:128deg;animation-delay:-2.82s;scale:0.61}
+.petal-field i:nth-child(4){top:9%;left:90%;rotate:192deg;animation-delay:-4.2299999999999995s;scale:0.69}
+.petal-field i:nth-child(5){top:38%;left:4%;rotate:256deg;animation-delay:-5.64s;scale:0.77}
+.petal-field i:nth-child(6){top:67%;left:87%;rotate:320deg;animation-delay:-7.05s;scale:0.8500000000000001}
+.petal-field i:nth-child(7){top:11%;left:97%;rotate:384deg;animation-delay:-8.459999999999999s;scale:0.9299999999999999}
+.petal-field i:nth-child(8){top:40%;left:12%;rotate:448deg;animation-delay:-9.87s;scale:1.01}
+.petal-field i:nth-child(9){top:69%;left:6%;rotate:512deg;animation-delay:-11.28s;scale:1.09}
+.site-header nav.header-links a[aria-current]{color:#fff;background:#174d47;box-shadow:0 0 0 6px #174d47;border-radius:16px}
+.evening:has([data-mood="5"][aria-pressed=true]) .petal-field i{border-radius:50%;background:radial-gradient(circle,#fff,#ffbe3e)}
+.evening:has([data-mood="2"][aria-pressed=true]) .petal-field i{border-radius:90% 45% 80% 45%;background:#7bbcf6}
+@media(max-width:740px){.petal-field{opacity:.45}.petal-field i{width:12px;height:18px}}
+@media(prefers-reduced-motion:no-preference){.petal-field i{animation:petalBreeze 9s ease-in-out infinite alternate}
+@keyframes petalBreeze{to{transform:translate3d(18px,60px,0) rotateY(52deg) rotateZ(130deg)}}
+.evening:before,.evening:after{transition:opacity 1.35s ease}
+.header-links a{transition:background .32s,color .32s,box-shadow .32s}
+#breath-circle:has(#breath-text){box-shadow:0 0 0 18px #76c7be20,0 0 0 36px #76c7be11}}

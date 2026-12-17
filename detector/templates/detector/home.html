@@ -7,7 +7,7 @@
   <meta name="description" content="MoodNest is a calm, local-first space for a daily mood check-in, reflection, and self-care. No account needed.">
   <title>MoodNest — A gentler way to check in</title>
   <link rel="stylesheet" href="/static/detector/onepage.css">
-  <link rel="stylesheet" href="/static/detector/today.css?v=7">
+  <link rel="stylesheet" href="/static/detector/today.css?v=8">
   <script src="/static/detector/onepage.js?v=6" defer></script>
   <script src="/static/detector/interactive.js?v=5" defer></script>
   <script src="/static/detector/today.js" defer></script>
@@ -29,7 +29,7 @@
     </div>
   </header>
   <main id="main">
-    <div id="top" class="evening">
+    <div id="top" class="evening"><div class="petal-field" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <section id="checkin" class="section wrap checkin-section" aria-labelledby="checkin-title">
       <div class="welcome"><time id="today"></time>
         <h1 id="checkin-title">How are you feeling <em>right now?</em></h1>
@@ -80,4 +80,15 @@
   </main>
   <footer class="footer"><div class="wrap footer-inner"><div class="footer-brand">MoodNest <span>·</span> Made for everyday moments.</div><p>Not a medical tool or crisis service. If you're in immediate danger, contact local emergency services or someone you trust.</p></div></footer>
   <div id="toast" role="status" aria-live="polite" class="toast" hidden></div>
-</body></html>
+<script>
+(()=>{
+ const links=[...document.querySelectorAll('.header-links a')];
+ const parts=links.map(link=>document.getElementById(link.hash.slice(1)));
+ function sync(){
+  let active=0;
+  parts.forEach((p,i)=>{if(p&&p.getBoundingClientRect().top<innerHeight*.42)active=i});
+  links.forEach((a,i)=>{if(i===active)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current')});
+ }
+ addEventListener('scroll',sync,{passive:true});sync();
+})();
+</script></body></html>
