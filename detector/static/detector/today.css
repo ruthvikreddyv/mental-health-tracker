@@ -135,3 +135,64 @@ fieldset button[aria-pressed=true],.btn-dark,.btn-primary,.btn-dark:hover{backgr
 #reset{background:linear-gradient(100deg,#fffbf2e8 10%,#fff8f15e 70%),url("dusk.webp") center/cover no-repeat #f5e7ec}
 .site-header :focus-visible,.evening :focus-visible{outline:3px solid #07554b;outline-offset:3px}
 @media(max-width:760px){.evening::before,.evening::after{height:min(100%,950px)}.welcome{background:radial-gradient(ellipse closest-side,#fff4e4,transparent)}#reset{background-image:linear-gradient(#fff9eee0,#fff9ef80),url("dusk.webp")}}
+
+
+/* Depth is confined to decorative layers so controls retain their hit areas. */
+body{isolation:isolate}
+body::before,body::after{content:"";pointer-events:none;position:fixed;z-index:-1;inset:0}
+body::before{background:radial-gradient(ellipse at 8% 16%,#e8f6ed,transparent 49%),radial-gradient(ellipse at 94% 75%,#ffdfc6,transparent 48%),#fcf9ed}
+body::after{background-image:repeating-radial-gradient(ellipse at 20% 40%,transparent 0 16px,#b3a0d215 17px 18px);background-size:115% 120%;mask-image:linear-gradient(105deg,#000,transparent 50%,#000)}
+:is(.journal-card,.chart-card,.entry-card,.wizard-card){box-shadow:inset 0 1px #ffffff22,0 3px 0 #b3a0d220,0 15px 35px -21px #00132977}
+@media(prefers-reduced-motion:no-preference){
+ body::before{background-size:113% 116%;animation:ambientDrift 18s ease-in-out infinite alternate}
+ body::after{animation:latticeDrift 28s ease-in-out infinite alternate}
+ @keyframes ambientDrift{to{background-position:100% 92%}}
+ @keyframes latticeDrift{to{background-position:64px 32px}}
+ @keyframes settleIn{from{opacity:.45;translate:0 10px}}
+ @keyframes floatBadge{to{transform:perspective(430px) translateY(-5px) rotateX(8deg) rotateY(21deg) rotateZ(5deg)}}
+ @media(hover:hover){:is(.journal-card,.chart-card,.entry-card,.wizard-card):hover{box-shadow:inset 0 1px #ffffff38,0 4px 0 #b3a0d244,0 18px 44px -20px #00132966}}
+}
+@media print{body::before,body::after{display:none}}
+
+#journal{background:linear-gradient(110deg,#fff9ebf5 18%,#fff3efc7),url("dusk.webp") center 65%/cover}
+#insights{background:radial-gradient(ellipse at 10% 45%,#d4f6eb80,transparent 68%)}
+.journal-card,.chart-card,.entry-card{background:#fffefaf7;border-color:#fff;border-radius:24px}
+#reset{background-size:110% 110%,cover}
+@media(prefers-reduced-motion:no-preference){
+ #journal,#reset{animation:mistLight 24s ease-in-out infinite alternate}
+ @keyframes mistLight{to{background-position:70% 60%,55% 50%}}
+ .chart-bar{transform-origin:bottom;animation:growMood .75s ease-out}
+ @keyframes growMood{from{scale:1 .08}}
+ .journal-card,.entry-card,.prompt-pill{transition:box-shadow .3s,translate .3s}
+ .prompt-pill:hover{translate:0 -3px}
+ .journal-card:focus-within{box-shadow:0 5px #ddcdf3,0 24px 48px #563e6826}
+}
+:is(#journal-title)::before{
+ content:"";display:inline-block;vertical-align:middle;flex:none;
+ width:44px;height:44px;margin:5px 16px 10px 3px;border-radius:26%;
+ background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M15%207H49V57H15Z%20M23%207V57%20M30%2020H41%20M30%2028H39%22%20stroke%3D%22%2365343a%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E") center/86% no-repeat,linear-gradient(145deg,#ffffffa8,transparent 58%,#0001),#f9bfa2;
+ box-shadow:inset 1px 2px 1px #fffb,0 3px #f9bfa2,0 6px #65343a88,0 10px 14px #07182926;
+ transform:perspective(430px) rotateY(-20deg) rotateZ(-9deg);pointer-events:none
+}
+@media(prefers-reduced-motion:no-preference){:is(#journal-title)::before{animation:floatBadge 4.6s ease-in-out infinite alternate}}
+@media(max-width:540px){:is(#journal-title)::before{width:35px;height:35px;margin-right:10px}}
+
+:is(#insights-title)::before{
+ content:"";display:inline-block;vertical-align:middle;flex:none;
+ width:44px;height:44px;margin:5px 16px 10px 3px;border-radius:26%;
+ background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M9%2010V54H55%20M17%2041L28%2027%2038%2034%2053%2014%22%20stroke%3D%22%2316574d%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E") center/86% no-repeat,linear-gradient(145deg,#ffffffa8,transparent 58%,#0001),#abded1;
+ box-shadow:inset 1px 2px 1px #fffb,0 3px #abded1,0 6px #16574d88,0 10px 14px #07182926;
+ transform:perspective(430px) rotateY(-20deg) rotateZ(-9deg);pointer-events:none
+}
+@media(prefers-reduced-motion:no-preference){:is(#insights-title)::before{animation:floatBadge 4.6s ease-in-out infinite alternate}}
+@media(max-width:540px){:is(#insights-title)::before{width:35px;height:35px;margin-right:10px}}
+
+:is(#reset-title)::before{
+ content:"";display:inline-block;vertical-align:middle;flex:none;
+ width:44px;height:44px;margin:5px 16px 10px 3px;border-radius:26%;
+ background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Cpath%20d%3D%22M32%2054C3%2032%2032%2010%2032%2010C32%2010%2061%2032%2032%2054Z%20M32%2054Q10%2055%207%2030Q18%2031%2021%2036%20M32%2054Q54%2055%2057%2030Q46%2031%2043%2036%22%20stroke%3D%22%23483879%22%20stroke-width%3D%224%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E") center/86% no-repeat,linear-gradient(145deg,#ffffffa8,transparent 58%,#0001),#d1c0ff;
+ box-shadow:inset 1px 2px 1px #fffb,0 3px #d1c0ff,0 6px #48387988,0 10px 14px #07182926;
+ transform:perspective(430px) rotateY(-20deg) rotateZ(-9deg);pointer-events:none
+}
+@media(prefers-reduced-motion:no-preference){:is(#reset-title)::before{animation:floatBadge 4.6s ease-in-out infinite alternate}}
+@media(max-width:540px){:is(#reset-title)::before{width:35px;height:35px;margin-right:10px}}
