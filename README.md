@@ -1,46 +1,42 @@
 # MoodNest
 
-An account-free mood tracker with optional emotion and activity tags. The seven-day view lists every check-in recorded on the selected date. The bar chart uses the latest entry each day. Existing journal entries and check-ins stay in the same browser storage.
+MoodNest is an account-free mood tracker and journal. Log a quick check-in, add optional context, and revisit the last seven days. Entries are saved in the browser you use.
 
-## What's included
+[Open MoodNest](https://mental-health-tracker-rosy.vercel.app/)
 
-- One home page with five responsive mood choices, **instant mood logging**, or optional adaptive follow-up questions.
-- Optional questions on rest, stress, energy, connection, and support.
-- A personal journal with one-click rotating writing prompts, search, autosaved unfinished drafts, history, entry deletion, and Ctrl/Cmd + Enter to save.
-- A time-of-day welcome, optional next-step ideas based on self-reported mood, and a click-to-explore seven-day mood chart.
-- Actual seven-day mood history (no fabricated trends or clinical diagnoses).
-- A user-activated **30/60/90-second** breathing exercise with pause/resume and reduced-motion support.
-- An optional interactive **five-senses grounding exercise**. Nothing from this exercise is saved.
-- Export your saved data to JSON, or delete all records from the current browser.
-- Works without Supabase or user credentials.
+## What you can do
 
-## Privacy and limitations
+| Feature | How it works |
+| --- | --- |
+| Mood check-ins | Choose from five moods and optionally add emotions, activities, and answers about rest, stress, energy, connection, and support |
+| Seven-day view | Select a date to see every check-in. The chart shows the latest entry for each day. |
+| Journal | Use rotating prompts, search past entries, recover unfinished drafts, or save with Ctrl/Cmd + Enter |
+| Breathing and grounding | Start a 30/60/90-second breathing timer or a five-senses exercise |
+| Your data | Export your records to JSON or use **Delete all data** in the current browser |
 
-- Entries are stored using `localStorage` **in this browser profile only**, not in Supabase or a remote server. They are **not encrypted**. Anyone with access to the profile or device may be able to read them. Avoid using shared/public devices for sensitive notes.
-- Private browsing or clearing the site's data will remove records. There is no sync between devices. Export a copy if you want a backup.
-- Unfinished journal drafts are also saved locally in the browser; they can be read by others using the same device and are cleared after saving or deleting all data.
-- Older browser-only journal entries may be copied into the new format on first use. The previous storage key is preserved unless the user explicitly chooses **Delete all data**.
-- Existing Supabase records are not deleted or migrated by this frontend change; they are inaccessible in the no-account UI. The older version remains in Git history for recovery.
-- This is a reflection tool, **not** a clinical screening or crisis intervention service. The questions do not calculate a diagnostic score.
+## Run locally
 
-## Project setup
+Use Python 3.12. The Django app serves the page and static assets. Supabase and user credentials are optional legacy settings and can be left blank for the current UI.
 
-Django (Python 3.12) on Vercel. The app uses Django templates with plain JavaScript and CSS. Static files are collected by Django/WhiteNoise. The frontend has no external API calls. No third-party fonts or scripts are loaded; the interface uses system-font fallbacks.
-
-```bash
+~~~bash
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
-python3 manage.py test detector.tests
-python3 manage.py runserver
-```
+python -m pip install -r requirements.txt
+python manage.py test detector.tests
+python manage.py runserver
+~~~
 
-Historical paths such as `/demo/`, `/signup/`, and `/accounts/login/` redirect to the home page for existing bookmarks, but **do not implement authentication**. Their POST endpoints return HTTP 405.
+Open [localhost:8000](http://localhost:8000). Check `/health/` to confirm that Django is responding.
 
-## Deployment
+| Path | Purpose |
+| --- | --- |
+| [detector/templates/detector/home.html](detector/templates/detector/home.html) | Main page and controls |
+| [detector/static/detector/](detector/static/detector/) | Mood, journal, and exercise interactions |
+| [detector/tests.py](detector/tests.py) | Django route and page tests |
+| [.env.example](.env.example) | Example Django settings |
 
-The production deployment uses the existing Vercel project and URL. To redeploy after a change, deploy the `main` commit from GitHub. Never add real journal or user records to the repository.
+## Privacy and data retention
 
-## Interaction QA
+Mood entries and unfinished journal drafts are stored in this browser profile's `localStorage` without encryption. Other people using the same browser profile may be able to read them. Clearing site data or exiting private browsing can erase the records. Export JSON if you want a backup.
 
-The single-page interface is testable with a local static preview and the optional Playwright smoke script. The smoke tests cover both desktop and mobile layouts, quick/deep check-ins, draft recovery, journal search, insight selection, breathing pause/resume and the grounding walkthrough. They do not replace real-user accessibility testing.
+Older browser entries may be copied to the new format on first use. **Delete all data** also clears the earlier storage key. Historic Supabase records remain in their original database and the current account-free page does not access them. The journal and exercises support reflection and do not produce a clinical assessment.
