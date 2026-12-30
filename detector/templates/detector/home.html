@@ -94,7 +94,7 @@ a.rr-orbit:is(:hover,:focus-visible)::before { opacity:1; transform:translate(0,
   </main>
   <footer class="footer"><div class="wrap footer-inner"><div class="footer-brand">MoodNest <span>·</span> Made for everyday moments.</div><p>Not a medical tool or crisis service. If you're in immediate danger, contact local emergency services or someone you trust.</p></div></footer>
   <div id="toast" role="status" aria-live="polite" class="toast" hidden></div>
-<script>
+<script nonce="{{ script_nonce }}">
 (()=>{
  const links=[...document.querySelectorAll('.header-links a')];
  const parts=links.map(link=>document.getElementById(link.hash.slice(1)));
@@ -105,7 +105,7 @@ a.rr-orbit:is(:hover,:focus-visible)::before { opacity:1; transform:translate(0,
  }
  addEventListener('scroll',sync,{passive:true});sync();
 })();
-</script><script>
+</script><script nonce="{{ script_nonce }}">
 const skyOptions=document.querySelectorAll('.scenery button');
 skyOptions.forEach(btn=>btn.onclick=()=>{
  document.querySelector('.evening').dataset.scenery=btn.dataset.sky;
@@ -119,7 +119,7 @@ skyOptions.forEach(btn=>btn.onclick=()=>{
 #journal.mn-quiet .journal-intro{display:none}#journal.mn-quiet #journal-text{min-height:48vh}
 .site-header a[aria-current=location]{text-decoration:underline;text-underline-offset:6px}
 @media(prefers-reduced-motion:no-preference){#journal-text{transition:min-height .35s}#mn-question{transition:color .25s}.mn-tools button{transition:.2s}}
-</style><script>
+</style><script nonce="{{ script_nonce }}">
 (()=>{
 const prompts=['What did you notice about yourself today?','Which small moment would you like to remember?','What would make tomorrow a little easier?','When did you feel most at ease today?','What would you say to a friend who had your day?'];
 let next=0;

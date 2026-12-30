@@ -1,3 +1,5 @@
+import re
+
 from django.test import SimpleTestCase
 from django.urls import reverse
 
@@ -14,6 +16,14 @@ class SinglePageTests(SimpleTestCase):
         self.assertContains(response, 'id="days"')
         self.assertNotContains(response, 'Log in')
         self.assertNotContains(response, 'Sign up')
+
+    def test_home_uses_fresh_nonces_for_inline_scripts(self):
+        response = self.client.get(reverse('home'))
+        policy = response['Content-Security-Policy']
+        nonce = re.search(r"'nonce-([A-Za-z0-9_-]+)'", policy).group(1)
+        self.assertContains(response, f'<script nonce="{nonce}">', count=3)
+        self.assertNotIn(nonce, self.client.get(reverse('home'))['Content-Security-Policy'])
+        self.assertIn("frame-ancestors 'none'", policy)
 
     def test_health(self):
         response = self.client.get(reverse('health'))
