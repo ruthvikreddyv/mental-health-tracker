@@ -5,6 +5,8 @@
   const STORAGE_KEY = 'mental_health_detector_local_v1';
   const LEGACY_KEY = 'mindful_space_private_demo_v2';
   const MAX_RECORDS = 250;
+  const channel = typeof BroadcastChannel === 'function' ? new BroadcastChannel('moodnest-data') : null;
+  let database;
   const $ = id => document.getElementById(id);
   const blank = () => ({ version: 1, checkins: [], journals: [] });
   const moodNames = ['', 'Struggling', 'Low', 'Okay', 'Good', 'Great'];
@@ -29,7 +31,7 @@
     high: { id: 'personal', title: 'What is helping things feel good?', hint: 'Noticing the good can be meaningful, too.', options: ['Good company','A small achievement','Time to myself','Something exciting','Rest and recovery','I am not sure'] }
   };
   let data = blank(), selectedMood = null, wizardQuestions = [], wizardIndex = 0, answers = {}, toastTimer = null;
-  let breathingTimer = null, breathElapsed = 0, breathDuration = 60, breathPaused = false, storageAvailable = true, showAllEntries = false;
+  let breathingTimer = null, breathElapsed = 0, breathDuration = 60, breathPaused = false, savingCheckin = false, showAllEntries = false;
   const scrollToEl = id => { const el = $(id); if (el) el.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
   const humanDate = date => { const d = new Date(date); return Number.isFinite(d.getTime()) ? d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'}) : 'Earlier'; };
   const dateKey = date => { const d = new Date(date); return Number.isFinite(d.getTime()) ? `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}` : ''; };
@@ -43,25 +45,75 @@
     }
     return out;
   }
-  function loadData() {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) return normalize(JSON.parse(raw));
-      // Migrate old browser-only journals without touching the original storage.
-      const legacy = localStorage.getItem(LEGACY_KEY);
-      if (!legacy) return blank();
-      const source = JSON.parse(legacy);
-      const migrated = normalize({journals:source.journals||[], checkins:[]});
-      if (migrated.journals.length) { localStorage.setItem(STORAGE_KEY,JSON.stringify(migrated)); return migrated; }
-    } catch (e) {
-      storageAvailable = false;
-      const status = $('save-status'); if (status) status.textContent='This browser is blocking local saving';
+  function openDatabase() {
+    if (!database) {
+      database = new Promise((resolve, reject) => {
+        const request = indexedDB.open('moodnest-local', 1);
+        request.onupgradeneeded = () => request.result.createObjectStore('private-data');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      }).catch(error => { database = undefined; throw error; });
     }
-    return blank();
+    return database;
   }
-  function saveData() {
-    try { localStorage.setItem(STORAGE_KEY,JSON.stringify(data)); storageAvailable=true; return true; }
-    catch (e) { storageAvailable=false; notify('Unable to save on this device. Check browser storage permissions.'); const status=$('save-status'); if(status) status.textContent='Local saving unavailable'; return false; }
+  function readPreviousData() {
+    const current = localStorage.getItem(STORAGE_KEY);
+    if (current !== null) return normalize(JSON.parse(current));
+    const legacy = localStorage.getItem(LEGACY_KEY);
+    return legacy === null ? blank() : normalize({ journals: JSON.parse(legacy).journals });
+  }
+  async function updateStoredData(change) {
+    const db = await openDatabase();
+    const next = await new Promise((resolve, reject) => {
+      // IndexedDB serializes read/write transactions for this store across tabs.
+      const tx = db.transaction('private-data', 'readwrite');
+      const store = tx.objectStore('private-data');
+      const request = store.get('records');
+      let result, cause;
+      tx.oncomplete = () => resolve(result);
+      tx.onabort = () => reject(cause || tx.error);
+      request.onsuccess = () => {
+        try {
+          const current = request.result === undefined ? readPreviousData() : normalize(request.result);
+          result = change ? normalize(change(current)) : current;
+          if (change || request.result === undefined) store.put(result, 'records');
+        } catch (error) {
+          cause = error;
+          tx.abort();
+        }
+      };
+    });
+    // Remove older copies only after their replacement has committed.
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LEGACY_KEY);
+    } catch {
+      const status = $('save-status');
+      if (status) status.textContent = 'Older browser storage could not be cleared';
+    }
+    return next;
+  }
+  async function saveChange(change) {
+    try {
+      data = await updateStoredData(change);
+      channel?.postMessage('changed');
+      return true;
+    } catch {
+      const status = $('save-status');
+      if (status) status.textContent = 'Local saving unavailable';
+      notify('Unable to save on this device. Check browser storage permissions.');
+      return false;
+    }
+  }
+  async function refreshSavedData() {
+    try {
+      data = await updateStoredData();
+      renderEntries();
+      renderInsights();
+    } catch {
+      const status = $('save-status');
+      if (status) status.textContent = 'Unable to read saved data on this device';
+    }
   }
   function refreshWeek(){
     const today=new Date();
@@ -162,18 +214,21 @@
     $('wizard-back').disabled=wizardIndex===0;
     $('wizard-next').textContent=wizardIndex===wizardQuestions.length-1?'Save my check-in ✓':'Next →';
   }
-  function finishCheckin() {
+  async function finishCheckin() {
+    if (savingCheckin) return;
+    savingCheckin = true;
     collectTags();
     const entry={id:id(),mood:selectedMood,at:new Date().toISOString(),answers:{...answers}};
-    data.checkins.unshift(entry); data.checkins=data.checkins.slice(0,MAX_RECORDS);
-    if(!saveData()){data.checkins.shift();return;}
+    const saved = await saveChange(current => ({ ...current, checkins: [entry, ...current.checkins] }));
+    savingCheckin = false;
+    if (!saved) return;
     $('mood-next').classList.add('hidden');
-    window.dispatchEvent(new CustomEvent('mhd:checkin-complete',{detail:{mood:selectedMood,answers:{...answers}}}));
+    window.dispatchEvent(new CustomEvent('mhd:checkin-complete',{detail:{mood:entry.mood,answers:entry.answers}}));
     $('wizard').classList.add('hidden');$('checkin-result').classList.remove('hidden');
-    $('result-heading').textContent=selectedMood<=2?'Thank you for being here today.':selectedMood===3?'An honest moment matters.':'Hold on to this moment.';
-    $('result-copy').textContent=moodReplies[selectedMood]+' Your feelings can shift; this is only a snapshot of today.';
+    $('result-heading').textContent=entry.mood<=2?'Thank you for being here today.':entry.mood===3?'An honest moment matters.':'Hold on to this moment.';
+    $('result-copy').textContent=moodReplies[entry.mood]+' Your feelings can shift; this is only a snapshot of today.';
     const holder=$('result-tags');holder.replaceChildren();
-    [moodNames[selectedMood],answers.feelings,answers.context,answers.support,answers.influence].filter(Boolean).forEach(t=>{const span=document.createElement('span');span.textContent=t;holder.append(span);});
+    [moodNames[entry.mood],entry.answers.feelings,entry.answers.context,entry.answers.support,entry.answers.influence].filter(Boolean).forEach(t=>{const span=document.createElement('span');span.textContent=t;holder.append(span);});
     renderInsights();notify('Your check-in was saved on this device.');scrollToEl('checkin-result');
   }
   function advance(skip=false) {
@@ -191,7 +246,14 @@
       const card=document.createElement('article');card.className='entry';const top=document.createElement('div');top.className='entry-top';
       const time=document.createElement('time');time.dateTime=entry.at;time.textContent=humanDate(entry.at);
       const del=document.createElement('button');del.type='button';del.textContent='Delete';del.setAttribute('aria-label','Delete reflection from '+humanDate(entry.at));
-      del.addEventListener('click',()=>{if(!window.confirm('Delete this reflection from this device?'))return;data.journals=data.journals.filter(x=>x.id!==entry.id);if(saveData()){renderEntries();renderInsights();notify('Reflection deleted.');}});
+      del.addEventListener('click', async () => {
+        if (!window.confirm('Delete this reflection from this device?')) return;
+        if (await saveChange(current => ({ ...current, journals: current.journals.filter(x => x.id !== entry.id) }))) {
+          renderEntries();
+          renderInsights();
+          notify('Reflection deleted.');
+        }
+      });
       top.append(time,del);const text=document.createElement('p');text.textContent=entry.text;card.append(top,text);holder.append(card);
     });
     const showButton=$('show-all-entries');
@@ -214,23 +276,30 @@
     holder.setAttribute('aria-label',`Mood check-ins over the last seven days. ${activeDays} days have a saved mood.`);
     $('trend-caption').textContent=activeDays?`You checked in on ${activeDays} of the past 7 days.`:'Your first check-in will begin your story.';
   }
-  function writeJournal() {
+  async function writeJournal() {
     const textarea=$('journal-text'), text=textarea.value.trim();
     if(!text){$('journal-feedback').textContent='Write a word or two before saving.';textarea.focus();return;}
     const entry={id:id(),text:text.slice(0,2000),at:new Date().toISOString()};
-    data.journals.unshift(entry);data.journals=data.journals.slice(0,MAX_RECORDS);
-    if(!saveData()){data.journals.shift();return;}
-    textarea.value='';$('char-count').textContent='0 / 2,000';$('journal-feedback').textContent='Your reflection is saved on this device.';
+    const button = $('save-entry');
+    button.disabled = true;
+    const saved = await saveChange(current => ({ ...current, journals: [entry, ...current.journals] }));
+    button.disabled = false;
+    if (!saved) return;
+    if (textarea.value.trim() === text) {
+      textarea.value = '';
+      $('char-count').textContent = '0 / 2,000';
+    }
+    $('journal-feedback').textContent = 'Your reflection is saved on this device.';
     renderEntries();window.dispatchEvent(new Event('mhd:journal-saved'));notify('Reflection saved.');
   }
   function exportData() {
     const blob=new Blob([JSON.stringify({...data,exported_at:new Date().toISOString()},null,2)],{type:'application/json'});
     const url=URL.createObjectURL(blob), link=document.createElement('a');link.href=url;link.download='moodnest-data.json';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);notify('Your data file is ready.');
   }
-  function clearData() {
+  async function clearData() {
     if(!window.confirm('Delete ALL check-ins and reflections from this browser? This cannot be undone. Export a copy first if you want to keep them.'))return;
-    try {localStorage.removeItem(STORAGE_KEY);localStorage.removeItem(LEGACY_KEY);}catch(e){notify('Browser storage could not be cleared.');return;}
-    data=blank();selectedMood=null;document.querySelectorAll('[data-mood]').forEach(b=>b.setAttribute('aria-pressed','false'));$('mood-next').classList.add('hidden');$('wizard').classList.add('hidden');$('checkin-result').classList.add('hidden');$('journal-text').value='';$('char-count').textContent='0 / 2,000';renderEntries();renderInsights();window.dispatchEvent(new Event('mhd:data-cleared'));notify('Your saved data was deleted from this browser.');
+    if (!await saveChange(blank)) return;
+    selectedMood=null;document.querySelectorAll('[data-mood]').forEach(b=>b.setAttribute('aria-pressed','false'));$('mood-next').classList.add('hidden');$('wizard').classList.add('hidden');$('checkin-result').classList.add('hidden');$('journal-text').value='';$('char-count').textContent='0 / 2,000';renderEntries();renderInsights();window.dispatchEvent(new Event('mhd:data-cleared'));notify('Your saved data was deleted from this browser.');
   }
   function updateBreath() {
     if(breathElapsed>=breathDuration){stopBreathing(true);return;}
@@ -273,5 +342,10 @@
     for(const bar of $('mood-chart').querySelectorAll('.chart-day'))bar.setAttribute('aria-pressed',String(bar===col));
     $('day-detail').textContent=dayReport(col.dataset.day);
   });
-  data=loadData();renderEntries();renderInsights();bind();
+  renderEntries();
+  renderInsights();
+  bind();
+  void refreshSavedData();
+  channel?.addEventListener('message', refreshSavedData);
+  window.addEventListener('focus', refreshSavedData);
 })();
